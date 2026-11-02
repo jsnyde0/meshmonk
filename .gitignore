@@ -83,3 +83,7 @@ demo/e2e_result.png
 # pytest-benchmark results directory (local runs only)
 # benchmarks/baseline.json is explicitly tracked (committed baseline)
 .benchmarks/
+
+# Beads / Dolt files (added by bd init)
+.beads/proxieddb/
+*.gate.lock*
