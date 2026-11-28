@@ -206,6 +206,35 @@ jobs:
           test -s /tmp/pyramid.obj || (echo "pyramid.obj is missing or empty"; exit 1)
 
   # ---------------------------------------------------------------------------
+  # Job 4b: C++ unit tests (gtest via ctest; opt-in MESHMONK_BUILD_TESTS)
+  # ---------------------------------------------------------------------------
+  cpp-tests:
+    name: C++ unit tests (ubuntu-24.04, gcc-13)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtest-dev
+          pip install "nanobind<3"
+
+      - name: Configure
+        run: cmake -S . -B build-cpptest -DMESHMONK_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build-cpptest -j4 --target meshmonk_cpp_tests
+
+      - name: Run ctest
+        run: ctest --test-dir build-cpptest --output-on-failure
+
+  # ---------------------------------------------------------------------------
   # Job 5: cibuildwheel dry-run (one manylinux wheel, no PyPI upload)
   # ---------------------------------------------------------------------------
   cibuildwheel:

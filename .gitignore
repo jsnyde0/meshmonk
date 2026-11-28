@@ -87,3 +87,6 @@ demo/e2e_result.png
 # Beads / Dolt files (added by bd init)
 .beads/proxieddb/
 *.gate.lock*
+
+# Local C++ test build dirs (mm-0bs)
+build-cpptest*/
