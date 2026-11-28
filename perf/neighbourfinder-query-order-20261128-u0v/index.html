@@ -1,0 +1,964 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://jsnyde0.github.io/meshmonk/perf/neighbourfinder-query-order-20261128-u0v/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>NeighbourFinder::update at 100K nonrigid: timer artifact, pull/push gap, Morton query order (bead mm-u0v) - MeshMonk</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#neighbourfinderupdate-at-100k-nonrigid-timer-artifact-pullpush-gap-morton-query-order-bead-mm-u0v" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="MeshMonk" class="md-header__button md-logo" aria-label="MeshMonk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MeshMonk
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              NeighbourFinder::update at 100K nonrigid: timer artifact, pull/push gap, Morton query order (bead mm-u0v)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jsnyde0/meshmonk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jsnyde0/meshmonk
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../quickstart/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Quickstart
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../cli/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  CLI Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../gotchas/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Gotchas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../decisions/ADR-001-meshmonk-modernization/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Decisions
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="MeshMonk" class="md-nav__button md-logo" aria-label="MeshMonk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MeshMonk
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jsnyde0/meshmonk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jsnyde0/meshmonk
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/rigid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rigid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/nonrigid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nonrigid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pyramid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pyramid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gotchas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gotchas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/ADR-001-meshmonk-modernization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="neighbourfinderupdate-at-100k-nonrigid-timer-artifact-pullpush-gap-morton-query-order-bead-mm-u0v">NeighbourFinder::update at 100K nonrigid: timer artifact, pull/push gap, Morton query order (bead mm-u0v)</h1>
+<p>Follows <code>symcorrfilter-breakdown-20261128-bv3.md</code>. Host: i7-12650H (6P+4E), shared with other agents (load avg 5–15 during runs).</p>
+<h2 id="result">Result</h2>
+<ul>
+<li><strong>NeighbourFinder::update is about 19% faster at 100K nonrigid (load-normalised), with output bit-identical.</strong> The change visits queries in Morton (Z-order) of their positions instead of mesh-vertex order. Each query is still answered independently and written to its own row.</li>
+<li><strong>The ~168 ms/iter "outside tree_query" in bv3 was mostly a timer artifact.</strong> Each ~1 µs <code>tree_query</code> scope was truncated to whole µs. With nanosecond accumulation, <code>tree_query</code> is ~85–90% of <code>NeighbourFinder::update</code>. Real non-traversal work (query copy, warm-start ceiling, copy-out) is ~3%.</li>
+<li><strong>The pull/push gap is the tree traversal itself.</strong> Pull queries cost 2.6 µs each, push queries 1.0 µs. Pull queries are the target scan's points, and the scan covers far more than the template (bbox ±300 vs ±75 mm). Most target points sit far from the floating mesh, so their k-NN search goes wider. Target vertex order is also less spatially coherent than the template's, which is why reordering helps pull and not push.</li>
+</ul>
+<h2 id="step-1-timer-truncation-commit-51d3212">Step 1: timer truncation (commit <code>51d3212</code>)</h2>
+<p><code>ScopedTimer</code> truncated each scope to whole microseconds (<code>duration_cast&lt;microseconds&gt;</code>) before accumulating. Test <code>tests/test_profiling_precision_u0v.py</code> (profiling build only) failed on the old code. At 1K, <code>tree_query</code> showed as <strong>8.6%</strong> of <code>NeighbourFinder::update</code>. The fix accumulates <code>total_ns</code> and derives <code>total_us</code> from it. The exported <code>{total_us, count}</code> shape (ADR-004 D2) is unchanged.</p>
+<p>One 100K nonrigid run with ns timers, plus diagnostic-only per-direction labels and a per-query <code>warm_start_ceiling</code> label. These labels are not committed (ADR-006 D4). Patch: <code>diag-direction-tags.patch</code>, scratch only.</p>
+<table>
+<thead>
+<tr>
+<th>Label (per call / per query)</th>
+<th>pull</th>
+<th>push</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NeighbourFinder::update</code> ms/call</td>
+<td>297.9</td>
+<td>128.8</td>
+</tr>
+<tr>
+<td><code>tree_query</code> µs/query</td>
+<td>2.624</td>
+<td>0.973</td>
+</tr>
+<tr>
+<td><code>tree_query</code> share of NF::update</td>
+<td>88%</td>
+<td>76%</td>
+</tr>
+<tr>
+<td><code>warm_start_ceiling</code> µs/query</td>
+<td>0.087</td>
+<td>0.066</td>
+</tr>
+</tbody>
+</table>
+<p>The non-diagnostic run (ns timers, no extra labels) gives 173.5 ms/call <code>NeighbourFinder::update</code> and 1.607 µs/query <code>tree_query</code>. That leaves 0.13 µs/query outside the tree, of which ~0.08 µs is the nested timer's own overhead.</p>
+<p>Nearest-neighbour geometry at the initial pose (scipy, k=3, 6-D features):</p>
+<table>
+<thead>
+<tr>
+<th>direction</th>
+<th>k-th dist median</th>
+<th>p90</th>
+<th>max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>push (tree = target, queries = floating)</td>
+<td>32.8</td>
+<td>55.4</td>
+<td>70.8</td>
+</tr>
+<tr>
+<td>pull (tree = floating, queries = target)</td>
+<td>61.4</td>
+<td>200</td>
+<td>315</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-2-candidates-tried">Step 2: candidates tried</h2>
+<p>Bench: symmetric <code>compute_correspondences</code> on a 100K pose after 60 nonrigid iterations (a fresh filter each call, so no warm start). Pinned to one P-core with <code>taskset -c 2</code>, 15 reps, base and new alternated 3x.</p>
+<table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>base NF::update min ms/call</th>
+<th>new min ms/call</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Row-major snapshot of tree points (1 cache line per point)</td>
+<td>132–143</td>
+<td>131–144</td>
+<td><strong>null</strong>, not landed</td>
+</tr>
+<tr>
+<td>Morton query order (natural vs Z-order of queries, per direction, tree unchanged)</td>
+<td>pull 234–238 / push 74–82</td>
+<td>pull 187–196 / push 81–83</td>
+<td>pull −20%, push none</td>
+</tr>
+<tr>
+<td>Morton order inside <code>NeighbourFinder::update</code> (landed)</td>
+<td>132.2–137.0</td>
+<td>107.8–111.3</td>
+<td><strong>−19%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Random query order is ~30% slower than natural order. So locality of consecutive queries matters, and the template's vertex order is already coherent.</p>
+<h2 id="step-3-same-session-profile-ab-verification-target">Step 3: same-session profile A/B (Verification target)</h2>
+<p><code>taskset -c 2 .venv-&lt;v&gt;/bin/python profiling/run_profile.py --tiers 100k --modes nonrigid --runs 3 --warmup 1</code> (median of 3). Run order: base, new, base again. Base = <code>51d3212</code> (ns timers), new = <code>51d3212</code> + Morton order.</p>
+<table>
+<thead>
+<tr>
+<th>Label (ms/call)</th>
+<th>base (1st)</th>
+<th>new</th>
+<th>base (2nd)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NeighbourFinder::update</code></td>
+<td>146.77</td>
+<td><strong>103.02</strong></td>
+<td>173.92</td>
+</tr>
+<tr>
+<td><code>SymmetricCorrespondenceFilter::update</code></td>
+<td>346.52</td>
+<td><strong>251.76</strong></td>
+<td>411.45</td>
+</tr>
+<tr>
+<td><code>SymCorr::pull_filter_update</code></td>
+<td>221.91</td>
+<td>151.50</td>
+<td>263.57</td>
+</tr>
+<tr>
+<td><code>SymCorr::push_filter_update</code></td>
+<td>88.48</td>
+<td>69.60</td>
+<td>105.27</td>
+</tr>
+<tr>
+<td><code>NonrigidRegistration::update</code> (whole run, ms)</td>
+<td>103527</td>
+<td>80435</td>
+<td>123654</td>
+</tr>
+</tbody>
+</table>
+<p>Host load drifted between runs, so the raw ms (−30% vs the 1st base) overstate the win. A load-robust ratio divides NF time by the rest of the run, which this change does not touch. NF::update × 403 calls / (whole run − NF):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>base (1st)</th>
+<th>new</th>
+<th>base (2nd)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NF / non-NF</td>
+<td>1.333</td>
+<td><strong>1.067</strong></td>
+<td>1.308</td>
+</tr>
+</tbody>
+</table>
+<p>That is <strong>−19 to −20%</strong> NF::update time, matching the bench. Pull/push ratio falls from 2.5x to 2.2x.</p>
+<h2 id="bit-identity-gate-default-build-meshmonk_profiling-off">Bit-identity gate (default build, <code>MESHMONK_PROFILING</code> off)</h2>
+<ul>
+<li><code>pytest tests/ -q --ignore=tests/test_golden.py</code>: exit 0 (427 collected, 10 skipped, 0 failed)</li>
+<li><code>pytest tests/test_golden.py -v -m 'not advisory'</code>: 3 passed, 1 deselected</li>
+<li><code>MESHMONK_BIT_IDENTICAL=1 pytest tests/test_neighbour_rebuild_1f8.py tests/test_neighbour_caching_729.py -q</code>: 8 passed (exact match to the fixture)</li>
+</ul>
+<h2 id="follow-ups-not-done-here">Follow-ups (not done here)</h2>
+<ul>
+<li><code>tree_query</code> is still ~10–11% of the profile total, ~85% of NF::update. Further gains need fewer node visits or parallelism: size-gated OpenMP over queries at ≥100K, or a nanoflann bump. Both are design forks for the driver.</li>
+<li>Pull's far queries (target regions the template never covers) dominate. Skipping or capping queries for flag-0 target points would change output, so it is not a bit-identical option.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
