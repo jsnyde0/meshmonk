@@ -53,10 +53,9 @@ TEST(Downsampler, OriginalIndicesAreUniqueValidAndMapToSameVertex) {
     ASSERT_LT(orig, f.rows());
     EXPECT_TRUE(seen.insert(orig).second) << "duplicate original index";
     // Half-edge collapse removes vertices without moving survivors.
-    EXPECT_LT((r.features.row(i).head(3) - f.row(orig).head(3))
-                  .cwiseAbs()
-                  .maxCoeff(),
-              1e-5f);
+    EXPECT_LT(
+        (r.features.row(i).head(3) - f.row(orig).head(3)).cwiseAbs().maxCoeff(),
+        1e-5f);
   }
 }
 

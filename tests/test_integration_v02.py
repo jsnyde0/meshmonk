@@ -27,7 +27,9 @@ def test_meshmonk_error_not_raised_for_valid_input():
     assert result is not None
 
 
-def test_degenerate_input_raises_meshmonk_error_not_generic_runtime_error(empty_registration_kwargs):
+def test_degenerate_input_raises_meshmonk_error_not_generic_runtime_error(
+    empty_registration_kwargs,
+):
     # After bead 1: MeshMonkError is only thrown for intentional library failures
     with pytest.raises(meshmonk.MeshMonkError) as exc_info:
         meshmonk.rigid_register(**empty_registration_kwargs)
@@ -104,9 +106,9 @@ def test_demo_download_uses_github_releases_urls():
 
     assert hasattr(cli_mod, "DEMO_ASSETS"), "DEMO_ASSETS dict should exist in cli.py"
     for name, asset in cli_mod.DEMO_ASSETS.items():
-        assert (
-            "releases/latest/download" in asset["url"]
-        ), f"Expected GitHub Releases URL for {name}, got {asset['url']!r}"
+        assert "releases/latest/download" in asset["url"], (
+            f"Expected GitHub Releases URL for {name}, got {asset['url']!r}"
+        )
 
 
 # ---- Bead 5: py.typed marker exists ----
@@ -116,8 +118,7 @@ def test_py_typed_marker_exists():
     package_dir = pathlib.Path(meshmonk.__file__).parent
     py_typed = package_dir / "py.typed"
     assert py_typed.exists(), (
-        f"py.typed missing at {py_typed}. "
-        "Create an empty file at meshmonk/py.typed"
+        f"py.typed missing at {py_typed}. Create an empty file at meshmonk/py.typed"
     )
 
 
@@ -127,10 +128,10 @@ def test_py_typed_marker_exists():
 def test_version_is_string():
     # Version is now read from importlib.metadata (pyproject.toml is the single source
     # of truth as of v0.3). The fallback for uninstalled dev runs is "0.0.0.dev0".
-    assert isinstance(
-        meshmonk.__version__, str
-    ), f"__version__ must be a string, got {type(meshmonk.__version__)}"
+    assert isinstance(meshmonk.__version__, str), (
+        f"__version__ must be a string, got {type(meshmonk.__version__)}"
+    )
     assert meshmonk.__version__, "__version__ must not be empty"
-    assert (
-        meshmonk.__version__ != "0.2.0"
-    ), "__version__ is still hardcoded 0.2.0; should use importlib.metadata"
+    assert meshmonk.__version__ != "0.2.0", (
+        "__version__ is still hardcoded 0.2.0; should use importlib.metadata"
+    )

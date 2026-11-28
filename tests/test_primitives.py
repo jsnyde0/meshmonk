@@ -171,7 +171,9 @@ class TestRigidScalingOff:
         t_known = np.array([1.0, 2.0, 3.0], dtype=np.float32)
         corr_positions = (R_known @ verts.T).T + t_known
         corr_normals = (R_known @ normals.T).T
-        corresponding_features = np.hstack([corr_positions, corr_normals]).astype(np.float32)
+        corresponding_features = np.hstack([corr_positions, corr_normals]).astype(
+            np.float32
+        )
 
         # Unit inlier weights (all correspondences trusted equally)
         inlier_weights = np.ones(n_pts, dtype=np.float32)
@@ -205,8 +207,7 @@ class TestRigidScalingOff:
         # det(R) must be +1 (proper rotation, not reflection)
         det_R = float(np.linalg.det(R_result))
         assert abs(det_R - 1.0) < 1e-4, (
-            f"det(R) = {det_R:.6f}, expected 1.0 "
-            f"(angle={angle_deg}°, axis={axis})"
+            f"det(R) = {det_R:.6f}, expected 1.0 (angle={angle_deg}°, axis={axis})"
         )
 
         # With perfect correspondences, the rotation is recovered exactly

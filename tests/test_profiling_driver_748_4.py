@@ -36,6 +36,7 @@ import profiling.run_profile as rp
 # parse_args
 # ---------------------------------------------------------------------------
 
+
 class TestParseArgs:
     def test_defaults(self):
         args = rp.parse_args(["--tiers", "1k", "--modes", "rigid"])
@@ -45,12 +46,16 @@ class TestParseArgs:
         assert args.warmup == 1
 
     def test_multiple_tiers_modes(self):
-        args = rp.parse_args(["--tiers", "1k,10k,100k", "--modes", "rigid,nonrigid,pyramid"])
+        args = rp.parse_args(
+            ["--tiers", "1k,10k,100k", "--modes", "rigid,nonrigid,pyramid"]
+        )
         assert args.tiers == ["1k", "10k", "100k"]
         assert args.modes == ["rigid", "nonrigid", "pyramid"]
 
     def test_custom_runs_warmup(self):
-        args = rp.parse_args(["--tiers", "1k", "--modes", "rigid", "--runs", "3", "--warmup", "2"])
+        args = rp.parse_args(
+            ["--tiers", "1k", "--modes", "rigid", "--runs", "3", "--warmup", "2"]
+        )
         assert args.runs == 3
         assert args.warmup == 2
 
@@ -66,6 +71,7 @@ class TestParseArgs:
 # ---------------------------------------------------------------------------
 # sha256_file
 # ---------------------------------------------------------------------------
+
 
 class TestSha256File:
     def test_consistent_hash(self, tmp_path):
@@ -94,6 +100,7 @@ class TestSha256File:
 # ---------------------------------------------------------------------------
 # load_mesh_tier
 # ---------------------------------------------------------------------------
+
 
 class TestLoadMeshTier:
     """Requires the 6 OBJ files in data/"""
@@ -148,6 +155,7 @@ class TestLoadMeshTier:
 # ---------------------------------------------------------------------------
 # run_registration (mocked meshmonk)
 # ---------------------------------------------------------------------------
+
 
 class TestRunRegistration:
     """Tests run_registration dispatches correctly. Mocks meshmonk."""
@@ -207,6 +215,7 @@ class TestRunRegistration:
 # collect_stats
 # ---------------------------------------------------------------------------
 
+
 class TestCollectStats:
     """Tests for the stats collection and correction logic."""
 
@@ -247,7 +256,9 @@ class TestCollectStats:
             count_values=[10, 10, 10, 10, 10],
         )
         stats = rp.collect_stats(measured, overhead_us=0.0)
-        assert stats["TestLabel::fn"]["ms_per_call"] == pytest.approx(200.0 / 10.0 / 1000.0)
+        assert stats["TestLabel::fn"]["ms_per_call"] == pytest.approx(
+            200.0 / 10.0 / 1000.0
+        )
 
     def test_share_pct_sums_to_100_with_two_labels(self):
         measured = [
@@ -321,10 +332,22 @@ class TestCollectStats:
         measured = [
             {
                 "NonrigidRegistration::update": {"total_us": bare_total, "count": 3},
-                "NonrigidRegistration::update/layer0": {"total_us": layer_times[0], "count": 1},
-                "NonrigidRegistration::update/layer1": {"total_us": layer_times[1], "count": 1},
-                "NonrigidRegistration::update/layer2": {"total_us": layer_times[2], "count": 1},
-                "PyramidNonrigidRegistration::update": {"total_us": bare_total + 5000, "count": 1},
+                "NonrigidRegistration::update/layer0": {
+                    "total_us": layer_times[0],
+                    "count": 1,
+                },
+                "NonrigidRegistration::update/layer1": {
+                    "total_us": layer_times[1],
+                    "count": 1,
+                },
+                "NonrigidRegistration::update/layer2": {
+                    "total_us": layer_times[2],
+                    "count": 1,
+                },
+                "PyramidNonrigidRegistration::update": {
+                    "total_us": bare_total + 5000,
+                    "count": 1,
+                },
             }
             for _ in range(5)
         ]
@@ -343,6 +366,7 @@ class TestCollectStats:
 # ---------------------------------------------------------------------------
 # fit_scaling_exponent
 # ---------------------------------------------------------------------------
+
 
 class TestFitScalingExponent:
     """Tests for the log-log regression across tiers."""
@@ -397,6 +421,7 @@ class TestFitScalingExponent:
     def test_nlogn_scaling_gives_k_between_1_and_1_25(self):
         # n*log(n) over 1k/10k/100k measures k ~= 1.11
         import math
+
         ns = [1000, 10000, 100000]
         ys = [n * math.log(n) for n in ns]
         stats = self._make_stats_by_tier_mode("Func", "rigid", ys)
@@ -408,6 +433,7 @@ class TestFitScalingExponent:
 # ---------------------------------------------------------------------------
 # generate_report
 # ---------------------------------------------------------------------------
+
 
 class TestGenerateReport:
     """Tests for the markdown report generation."""
@@ -490,11 +516,13 @@ class TestGenerateReport:
         )
         # Count top-level sections
         import re
+
         sections = re.findall(r"^## ", report, re.MULTILINE)
         assert len(sections) >= 4
 
     def test_report_contains_omp_threads(self):
         import os
+
         os.environ["OMP_NUM_THREADS"] = "1"
         report = rp.generate_report(
             self._make_minimal_args(),
@@ -561,33 +589,53 @@ class TestGenerateReport:
         stats = {
             ("1k", "pyramid"): {
                 "PyramidNonrigidRegistration::update": {
-                    "median_total_us": 85000.0, "median_count": 1.0,
-                    "corrected_total_us": 85000.0, "ms_per_call": 85.0,
-                    "share_pct": 100.0, "amdahl": 999.0, "fork_join_us": 15.0,
+                    "median_total_us": 85000.0,
+                    "median_count": 1.0,
+                    "corrected_total_us": 85000.0,
+                    "ms_per_call": 85.0,
+                    "share_pct": 100.0,
+                    "amdahl": 999.0,
+                    "fork_join_us": 15.0,
                     "unreliable": False,
                 },
                 "NonrigidRegistration::update": {
-                    "median_total_us": float(bare_total), "median_count": 3.0,
-                    "corrected_total_us": float(bare_total), "ms_per_call": 23.79,
-                    "share_pct": 84.0, "amdahl": 6.25, "fork_join_us": 45.0,
+                    "median_total_us": float(bare_total),
+                    "median_count": 3.0,
+                    "corrected_total_us": float(bare_total),
+                    "ms_per_call": 23.79,
+                    "share_pct": 84.0,
+                    "amdahl": 6.25,
+                    "fork_join_us": 45.0,
                     "unreliable": False,
                 },
                 "NonrigidRegistration::update/layer0": {
-                    "median_total_us": 24521.0, "median_count": 1.0,
-                    "corrected_total_us": 24521.0, "ms_per_call": 24.521,
-                    "share_pct": 28.8, "amdahl": 1.4, "fork_join_us": 15.0,
+                    "median_total_us": 24521.0,
+                    "median_count": 1.0,
+                    "corrected_total_us": 24521.0,
+                    "ms_per_call": 24.521,
+                    "share_pct": 28.8,
+                    "amdahl": 1.4,
+                    "fork_join_us": 15.0,
                     "unreliable": False,
                 },
                 "NonrigidRegistration::update/layer1": {
-                    "median_total_us": 24954.0, "median_count": 1.0,
-                    "corrected_total_us": 24954.0, "ms_per_call": 24.954,
-                    "share_pct": 29.3, "amdahl": 1.4, "fork_join_us": 15.0,
+                    "median_total_us": 24954.0,
+                    "median_count": 1.0,
+                    "corrected_total_us": 24954.0,
+                    "ms_per_call": 24.954,
+                    "share_pct": 29.3,
+                    "amdahl": 1.4,
+                    "fork_join_us": 15.0,
                     "unreliable": False,
                 },
                 "NonrigidRegistration::update/layer2": {
-                    "median_total_us": 28931.0, "median_count": 1.0,
-                    "corrected_total_us": 28931.0, "ms_per_call": 28.931,
-                    "share_pct": 34.0, "amdahl": 1.5, "fork_join_us": 15.0,
+                    "median_total_us": 28931.0,
+                    "median_count": 1.0,
+                    "corrected_total_us": 28931.0,
+                    "ms_per_call": 28.931,
+                    "share_pct": 34.0,
+                    "amdahl": 1.5,
+                    "fork_join_us": 15.0,
                     "unreliable": False,
                 },
             }
@@ -606,6 +654,7 @@ class TestGenerateReport:
 # ---------------------------------------------------------------------------
 # main(): step-0 guard
 # ---------------------------------------------------------------------------
+
 
 class TestMainStepZeroGuard:
     """main() must exit with code 2 when profiling_enabled() returns False."""
@@ -634,6 +683,7 @@ class TestMainStepZeroGuard:
 # Integration: import sanity
 # ---------------------------------------------------------------------------
 
+
 class TestComplexityBucketAndSelfCheck:
     def test_k116_maps_to_nlogn_not_linear(self):
         assert rp._complexity_bucket(1.16) == "k≈1.16 (n·log n)"
@@ -648,7 +698,12 @@ class TestComplexityBucketAndSelfCheck:
 
     def test_self_check_excludes_static_template_text(self):
         needles = [n for n, _ in rp._sanity_checks(["rigid", "nonrigid", "pyramid"])]
-        for static in ("OMP_NUM_THREADS", "ns/scope", "/layer", "NonrigidRegistration::update"):
+        for static in (
+            "OMP_NUM_THREADS",
+            "ns/scope",
+            "/layer",
+            "NonrigidRegistration::update",
+        ):
             assert static not in needles
 
     def test_seed_flag_removed(self):

@@ -167,7 +167,9 @@ class TestPrepareArrays:
         """_prepare_arrays must raise ValueError when only one of floating/target is given."""
         from meshmonk import _prepare_arrays
 
-        with pytest.raises(ValueError, match="both floating and target must be provided, or neither"):
+        with pytest.raises(
+            ValueError, match="both floating and target must be provided, or neither"
+        ):
             _prepare_arrays("some_path.obj", None)
 
     def test_prepare_arrays_mixed_pattern_raises(self):

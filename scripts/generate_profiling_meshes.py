@@ -9,6 +9,7 @@ directory as the first argument to write elsewhere, default <repo>/data):
 Requires: trimesh, fast-simplification, meshmonk (installed with -DMESHMONK_PROFILING not required)
 Install extras: pip install "meshmonk[profiling]" or pip install trimesh fast-simplification
 """
+
 import sys
 from pathlib import Path
 
@@ -30,9 +31,9 @@ seeds = [
 ]
 
 tiers = [
-    ("1K",   1,    1_000),
-    ("10K",  1,   10_000),
-    ("100K", 2,  100_000),
+    ("1K", 1, 1_000),
+    ("10K", 1, 10_000),
+    ("100K", 2, 100_000),
 ]
 
 

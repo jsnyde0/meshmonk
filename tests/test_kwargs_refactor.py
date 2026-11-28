@@ -24,17 +24,17 @@ from meshmonk._meshmonk_core import (
 
 def test_apply_shared_kwargs_exists():
     """_apply_shared_kwargs must exist as an internal helper."""
-    assert hasattr(
-        meshmonk, "_apply_shared_kwargs"
-    ), "Expected meshmonk._apply_shared_kwargs to exist after refactoring"
+    assert hasattr(meshmonk, "_apply_shared_kwargs"), (
+        "Expected meshmonk._apply_shared_kwargs to exist after refactoring"
+    )
     assert callable(meshmonk._apply_shared_kwargs)
 
 
 def test_apply_transform_kwargs_exists():
     """_apply_transform_kwargs must exist as an internal helper."""
-    assert hasattr(
-        meshmonk, "_apply_transform_kwargs"
-    ), "Expected meshmonk._apply_transform_kwargs to exist after refactoring"
+    assert hasattr(meshmonk, "_apply_transform_kwargs"), (
+        "Expected meshmonk._apply_transform_kwargs to exist after refactoring"
+    )
     assert callable(meshmonk._apply_transform_kwargs)
 
 
@@ -224,9 +224,7 @@ def test_nonrigid_unknown_kwarg_raises():
 def test_pyramid_unknown_kwarg_raises():
     params = PyramidParams()
     with pytest.raises(TypeError, match="unexpected keyword"):
-        meshmonk._apply_pyramid_kwargs(
-            params, {"bogus_param": 1}
-        )
+        meshmonk._apply_pyramid_kwargs(params, {"bogus_param": 1})
 
 
 # ---------------------------------------------------------------------------

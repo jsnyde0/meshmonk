@@ -59,9 +59,9 @@ class TestSilentMode:
             + _FLIPPED
         )
         assert result.returncode == 0, f"subprocess failed: {result.stderr!r}"
-        assert (
-            result.stderr == ""
-        ), f"Expected no stderr output in silent mode, got: {result.stderr!r}"
+        assert result.stderr == "", (
+            f"Expected no stderr output in silent mode, got: {result.stderr!r}"
+        )
 
     def test_compute_inlier_weights_silent_after_nonrigid_register(self):
         """Silent mode suppresses compute_inlier_weights warnings after nonrigid registration."""
@@ -73,9 +73,9 @@ class TestSilentMode:
             + _FLIPPED
         )
         assert result.returncode == 0, f"subprocess failed: {result.stderr!r}"
-        assert (
-            result.stderr == ""
-        ), f"Expected no stderr output in silent mode, got: {result.stderr!r}"
+        assert result.stderr == "", (
+            f"Expected no stderr output in silent mode, got: {result.stderr!r}"
+        )
 
     def test_compute_inlier_weights_default_warning_level_emits_warning(self):
         """At the default warning level, compute_inlier_weights emits a warning."""

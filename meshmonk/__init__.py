@@ -390,7 +390,9 @@ def _apply_rigid_kwargs(params: RigidParams, kwargs: Mapping[str, Any]) -> Rigid
     return params
 
 
-def _apply_nonrigid_kwargs(params: NonrigidParams, kwargs: Mapping[str, Any]) -> NonrigidParams:
+def _apply_nonrigid_kwargs(
+    params: NonrigidParams, kwargs: Mapping[str, Any]
+) -> NonrigidParams:
     """Apply kwarg overrides to a NonrigidParams struct."""
     _check_known_kwargs(kwargs, _NONRIGID_KNOWN_KWARGS, "nonrigid_register")
     _apply_shared_kwargs(params, kwargs)

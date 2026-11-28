@@ -16,18 +16,21 @@ def test_types_module_exists():
 def test_rigid_kwargs_typeddict_exists():
     """RigidKwargs must be a TypedDict in meshmonk._types."""
     from meshmonk._types import RigidKwargs
+
     assert is_typeddict(RigidKwargs)
 
 
 def test_nonrigid_kwargs_typeddict_exists():
     """NonrigidKwargs must be a TypedDict in meshmonk._types."""
     from meshmonk._types import NonrigidKwargs
+
     assert is_typeddict(NonrigidKwargs)
 
 
 def test_pyramid_kwargs_typeddict_exists():
     """PyramidKwargs must be a TypedDict in meshmonk._types."""
     from meshmonk._types import PyramidKwargs
+
     assert is_typeddict(PyramidKwargs)
 
 
@@ -39,18 +42,21 @@ def test_pyramid_kwargs_typeddict_exists():
 def test_rigid_kwargs_total_false():
     """RigidKwargs must have total=False (all fields optional)."""
     from meshmonk._types import RigidKwargs
+
     assert RigidKwargs.__total__ is False
 
 
 def test_nonrigid_kwargs_total_false():
     """NonrigidKwargs must have total=False (all fields optional)."""
     from meshmonk._types import NonrigidKwargs
+
     assert NonrigidKwargs.__total__ is False
 
 
 def test_pyramid_kwargs_total_false():
     """PyramidKwargs must have total=False (all fields optional)."""
     from meshmonk._types import PyramidKwargs
+
     assert PyramidKwargs.__total__ is False
 
 
@@ -62,6 +68,7 @@ def test_pyramid_kwargs_total_false():
 def test_rigid_kwargs_fields():
     """RigidKwargs must contain exactly the fields listed below (the allowlist _RIGID_KNOWN_KWARGS is derived from them)."""
     from meshmonk._types import RigidKwargs
+
     expected = {
         "correspondences_symmetric",
         "correspondences_num_neighbours",
@@ -78,6 +85,7 @@ def test_rigid_kwargs_fields():
 def test_nonrigid_kwargs_fields():
     """NonrigidKwargs must contain exactly the fields listed below (the allowlist _NONRIGID_KNOWN_KWARGS is derived from them)."""
     from meshmonk._types import NonrigidKwargs
+
     expected = {
         "correspondences_symmetric",
         "correspondences_num_neighbours",
@@ -98,6 +106,7 @@ def test_nonrigid_kwargs_fields():
 def test_pyramid_kwargs_fields():
     """PyramidKwargs must contain exactly the fields listed below (the allowlist _PYRAMID_KNOWN_KWARGS is derived from them)."""
     from meshmonk._types import PyramidKwargs
+
     expected = {
         "correspondences_symmetric",
         "correspondences_num_neighbours",
@@ -129,6 +138,7 @@ def test_rigid_kwargs_field_types():
     """RigidKwargs fields must have correct Python type annotations."""
     import typing
     from meshmonk._types import RigidKwargs
+
     annotations = typing.get_type_hints(RigidKwargs)
     # bool fields
     assert annotations["correspondences_symmetric"] is bool
@@ -147,6 +157,7 @@ def test_nonrigid_kwargs_field_types():
     """NonrigidKwargs fields must have correct Python type annotations."""
     import typing
     from meshmonk._types import NonrigidKwargs
+
     annotations = typing.get_type_hints(NonrigidKwargs)
     # bool fields
     assert annotations["correspondences_symmetric"] is bool
@@ -169,6 +180,7 @@ def test_pyramid_kwargs_field_types():
     """PyramidKwargs fields must have correct Python type annotations."""
     import typing
     from meshmonk._types import PyramidKwargs
+
     annotations = typing.get_type_hints(PyramidKwargs)
     # bool fields
     assert annotations["correspondences_symmetric"] is bool
@@ -200,6 +212,7 @@ def test_pyramid_kwargs_field_types():
 def test_typed_dicts_not_in_all():
     """RigidKwargs, NonrigidKwargs, PyramidKwargs must NOT appear in meshmonk.__all__."""
     import meshmonk
+
     assert "RigidKwargs" not in meshmonk.__all__
     assert "NonrigidKwargs" not in meshmonk.__all__
     assert "PyramidKwargs" not in meshmonk.__all__
@@ -234,11 +247,14 @@ def test_rigid_register_kwargs_annotation():
     import meshmonk
     from typing_extensions import get_type_hints
     from meshmonk._types import RigidKwargs
+
     hints = get_type_hints(meshmonk.rigid_register, include_extras=True)
     assert "kwargs" in hints, "rigid_register must have a 'kwargs' annotation"
     # The annotation should be Unpack[RigidKwargs]
     kwargs_hint = hints["kwargs"]
-    assert hasattr(kwargs_hint, "__args__"), f"Expected Unpack[...] annotation, got {kwargs_hint}"
+    assert hasattr(kwargs_hint, "__args__"), (
+        f"Expected Unpack[...] annotation, got {kwargs_hint}"
+    )
     assert kwargs_hint.__args__ == (RigidKwargs,), (
         f"rigid_register kwargs must be Unpack[RigidKwargs], got {kwargs_hint}"
     )
@@ -249,10 +265,13 @@ def test_nonrigid_register_kwargs_annotation():
     import meshmonk
     from typing_extensions import get_type_hints
     from meshmonk._types import NonrigidKwargs
+
     hints = get_type_hints(meshmonk.nonrigid_register, include_extras=True)
     assert "kwargs" in hints, "nonrigid_register must have a 'kwargs' annotation"
     kwargs_hint = hints["kwargs"]
-    assert hasattr(kwargs_hint, "__args__"), f"Expected Unpack[...] annotation, got {kwargs_hint}"
+    assert hasattr(kwargs_hint, "__args__"), (
+        f"Expected Unpack[...] annotation, got {kwargs_hint}"
+    )
     assert kwargs_hint.__args__ == (NonrigidKwargs,), (
         f"nonrigid_register kwargs must be Unpack[NonrigidKwargs], got {kwargs_hint}"
     )
@@ -263,10 +282,13 @@ def test_pyramid_register_kwargs_annotation():
     import meshmonk
     from typing_extensions import get_type_hints
     from meshmonk._types import PyramidKwargs
+
     hints = get_type_hints(meshmonk.pyramid_register, include_extras=True)
     assert "kwargs" in hints, "pyramid_register must have a 'kwargs' annotation"
     kwargs_hint = hints["kwargs"]
-    assert hasattr(kwargs_hint, "__args__"), f"Expected Unpack[...] annotation, got {kwargs_hint}"
+    assert hasattr(kwargs_hint, "__args__"), (
+        f"Expected Unpack[...] annotation, got {kwargs_hint}"
+    )
     assert kwargs_hint.__args__ == (PyramidKwargs,), (
         f"pyramid_register kwargs must be Unpack[PyramidKwargs], got {kwargs_hint}"
     )

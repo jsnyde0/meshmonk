@@ -16,7 +16,12 @@ DEMO = REPO / "demo"
 DATA = REPO / "data"
 
 # demo/ keeps its own copies so scripts/linux_e2e_smoke.sh can mount demo/ alone.
-SHARED_FILES = ["Template.obj", "demoFace.obj", "TemplateLandmarks.csv", "DemoFaceLandmarks.csv"]
+SHARED_FILES = [
+    "Template.obj",
+    "demoFace.obj",
+    "TemplateLandmarks.csv",
+    "DemoFaceLandmarks.csv",
+]
 
 DEMOS = {
     "rigid_demo.py": ["rigid_output.obj"],

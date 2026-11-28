@@ -34,8 +34,7 @@ app = typer.Typer(
 # ---------------------------------------------------------------------------
 
 _TRIMESH_IMPORT_ERROR = (
-    "trimesh is required for mesh I/O.  Install it with:\n"
-    "  pip install 'meshmonk[io]'"
+    "trimesh is required for mesh I/O.  Install it with:\n  pip install 'meshmonk[io]'"
 )
 
 DEMO_ASSETS = {

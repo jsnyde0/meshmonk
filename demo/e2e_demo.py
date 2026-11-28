@@ -47,7 +47,6 @@ from _common import (
 )
 
 
-
 def _compare_plot(floating_v, target_v, stages: list[dict], out_png: Path) -> None:
     """3x(1+N) grid: rows = planes, cols = original + each stage output."""
     import matplotlib

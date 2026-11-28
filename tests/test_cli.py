@@ -25,6 +25,7 @@ def _strip_ansi(s: str) -> str:
 
 
 from tests.conftest import DATA_DIR
+
 TEMPLATE_OBJ = DATA_DIR / "Template.obj"
 DEMOFACE_OBJ = DATA_DIR / "demoFace.obj"
 MESHES_AVAILABLE = TEMPLATE_OBJ.exists() and DEMOFACE_OBJ.exists()
@@ -257,9 +258,9 @@ def _serve(monkeypatch, body_for):
 def test_demo_download_exits_code_1(runner, app, offline_cache):
     """demo --download exits with code 1 when GitHub Releases are unreachable."""
     result = runner.invoke(app, ["demo", "--download"])
-    assert (
-        result.exit_code == 1
-    ), f"Expected exit code 1, got {result.exit_code}. Output: {result.output}"
+    assert result.exit_code == 1, (
+        f"Expected exit code 1, got {result.exit_code}. Output: {result.output}"
+    )
 
 
 def test_demo_download_message_is_user_friendly(runner, app, offline_cache):

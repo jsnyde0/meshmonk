@@ -1,11 +1,15 @@
 # C++ unit tests (gtest). Opt-in: configure with -DMESHMONK_BUILD_TESTS=ON.
-# Prefers a system GTest; falls back to a pinned FetchContent download only
-# when none is found, so the default build never downloads anything.
+# Prefers a system GTest; falls back to a pinned FetchContent download only when
+# none is found, so the default build never downloads anything.
 find_package(GTest QUIET)
 if(NOT GTest_FOUND)
   include(FetchContent)
-  set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
-  set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+  set(INSTALL_GTEST
+      OFF
+      CACHE BOOL "" FORCE)
+  set(gtest_force_shared_crt
+      ON
+      CACHE BOOL "" FORCE)
   FetchContent_Declare(
     googletest
     URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.tar.gz
@@ -16,11 +20,8 @@ endif()
 
 add_executable(
   meshmonk_cpp_tests
-  test_rigid_transformer.cpp
-  test_visco_elastic_transformer.cpp
-  test_downsampler.cpp
-  test_correspondence_filter.cpp
-  test_inlier_detector.cpp)
+  test_rigid_transformer.cpp test_visco_elastic_transformer.cpp
+  test_downsampler.cpp test_correspondence_filter.cpp test_inlier_detector.cpp)
 target_link_libraries(meshmonk_cpp_tests PRIVATE meshmonk_lib GTest::gtest_main)
 # Test sources include internal library headers that pull in OpenMesh.
 if(WIN32)

@@ -465,10 +465,10 @@ class TestDtypeCoercion:
     @pytest.mark.parametrize(
         "feat_dtype, faces_dtype, flags_dtype",
         [
-            (np.float64, np.int32, np.float32),   # float64 features only
-            (np.float32, np.int64, np.float32),   # int64 faces only
-            (np.float32, np.int32, np.float64),   # float64 flags only
-            (np.float64, np.int64, np.float64),   # all wider dtypes
+            (np.float64, np.int32, np.float32),  # float64 features only
+            (np.float32, np.int64, np.float32),  # int64 faces only
+            (np.float32, np.int32, np.float64),  # float64 flags only
+            (np.float64, np.int64, np.float64),  # all wider dtypes
         ],
     )
     def test_dtype_coercion_succeeds_silently(

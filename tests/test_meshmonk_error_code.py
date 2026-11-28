@@ -20,9 +20,9 @@ def test_meshmonk_error_has_code_property(empty_registration_kwargs):
     """MeshMonkError must have a .code attribute."""
     with pytest.raises(MeshMonkError) as exc_info:
         meshmonk.rigid_register(**empty_registration_kwargs)
-    assert hasattr(
-        exc_info.value, "code"
-    ), "MeshMonkError instance must have a .code attribute"
+    assert hasattr(exc_info.value, "code"), (
+        "MeshMonkError instance must have a .code attribute"
+    )
 
 
 def test_degenerate_input_code_is_registration_error_enum(empty_registration_kwargs):
@@ -30,9 +30,9 @@ def test_degenerate_input_code_is_registration_error_enum(empty_registration_kwa
     with pytest.raises(MeshMonkError) as exc_info:
         meshmonk.rigid_register(**empty_registration_kwargs)
     code = exc_info.value.code
-    assert isinstance(
-        code, RegistrationError
-    ), f"Expected .code to be RegistrationError, got {type(code)}: {code!r}"
+    assert isinstance(code, RegistrationError), (
+        f"Expected .code to be RegistrationError, got {type(code)}: {code!r}"
+    )
 
 
 def test_degenerate_input_code_value(empty_registration_kwargs):
@@ -96,9 +96,9 @@ def test_error_message_still_contains_description(empty_registration_kwargs):
     with pytest.raises(MeshMonkError) as exc_info:
         meshmonk.rigid_register(**empty_registration_kwargs)
     msg = str(exc_info.value)
-    assert (
-        "DegenerateInput" in msg
-    ), f"Expected 'DegenerateInput' in message, got: {msg!r}"
+    assert "DegenerateInput" in msg, (
+        f"Expected 'DegenerateInput' in message, got: {msg!r}"
+    )
 
 
 def test_degenerate_message_names_pyramid_parameter_causes(empty_registration_kwargs):

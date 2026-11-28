@@ -92,9 +92,9 @@ def test_no_py_api_in_scikit_build_wheel():
     content = tomllib.loads((ROOT / "pyproject.toml").read_text())
     skbuild = content.get("tool", {}).get("scikit-build", {})
     wheel = skbuild.get("wheel", {})
-    assert (
-        "py-api" not in wheel
-    ), "py-api in scikit-build.wheel would break cp310/cp311 tagging"
+    assert "py-api" not in wheel, (
+        "py-api in scikit-build.wheel would break cp310/cp311 tagging"
+    )
 
 
 def test_docs_extra_in_pyproject():
@@ -121,9 +121,9 @@ def test_ci_yml_and_pyproject_agree_on_manylinux_image():
         "manylinux-x86_64-image"
     ]
     # ci.yml must reference the same image used in the release config
-    assert (
-        pyproject_image in ci_content
-    ), f"ci.yml does not reference pyproject.toml manylinux image '{pyproject_image}'"
+    assert pyproject_image in ci_content, (
+        f"ci.yml does not reference pyproject.toml manylinux image '{pyproject_image}'"
+    )
 
 
 def test_ci_yml_no_manylinux2014_while_pyproject_uses_2_28():
@@ -132,13 +132,13 @@ def test_ci_yml_no_manylinux2014_while_pyproject_uses_2_28():
     manylinux_image = pyproject["tool"]["cibuildwheel"]["linux"][
         "manylinux-x86_64-image"
     ]
-    assert (
-        manylinux_image == "manylinux_2_28"
-    ), "pyproject.toml image is not manylinux_2_28"
+    assert manylinux_image == "manylinux_2_28", (
+        "pyproject.toml image is not manylinux_2_28"
+    )
     ci_content = (ROOT / ".github/workflows/ci.yml").read_text()
-    assert (
-        "manylinux2014" not in ci_content
-    ), "ci.yml still uses manylinux2014 — inconsistent with pyproject.toml"
+    assert "manylinux2014" not in ci_content, (
+        "ci.yml still uses manylinux2014 — inconsistent with pyproject.toml"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -294,9 +294,9 @@ def test_mkdocs_nav_references_existing_files():
         if not full_path.exists():
             missing.append(path_str)
 
-    assert (
-        not missing
-    ), f"mkdocs.yml nav references files that don't exist under docs/: {missing}"
+    assert not missing, (
+        f"mkdocs.yml nav references files that don't exist under docs/: {missing}"
+    )
 
 
 def test_mkdocs_nav_has_decisions_section():
@@ -313,9 +313,9 @@ def test_mkdocs_nav_has_decisions_section():
             for v in node:
                 yield from pages(v)
 
-    assert any(
-        p.startswith("decisions/") for p in pages(nav)
-    ), "mkdocs.yml nav has no page under decisions/"
+    assert any(p.startswith("decisions/") for p in pages(nav)), (
+        "mkdocs.yml nav has no page under decisions/"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -343,9 +343,9 @@ def test_cli_no_none_url_constants():
 def test_cli_demo_assets_urls_point_to_correct_repo():
     """DEMO_ASSETS URLs must reference the jsnyde0/meshmonk GitHub repo."""
     content = (ROOT / "meshmonk/cli.py").read_text()
-    assert (
-        "github.com/jsnyde0/meshmonk" in content
-    ), "DEMO_ASSETS URLs do not reference the expected GitHub repo"
+    assert "github.com/jsnyde0/meshmonk" in content, (
+        "DEMO_ASSETS URLs do not reference the expected GitHub repo"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -399,12 +399,11 @@ def test_displacement_field_has_docstring_in_bindings():
         content,
     )
     assert len(all_defs) >= 2
-    assert len(documented) == len(
-        all_defs
-    ), "a displacement_field binding in bindings.cpp is missing a docstring argument"
+    assert len(documented) == len(all_defs), (
+        "a displacement_field binding in bindings.cpp is missing a docstring argument"
+    )
 
 
 # ---------------------------------------------------------------------------
 # Section 9: ADR-001 amendment present
 # ---------------------------------------------------------------------------
-

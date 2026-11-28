@@ -13,6 +13,7 @@ Invariants:
 
 import numpy as np
 import pytest
+
 pytest.importorskip("hypothesis")  # absent from minimal wheel/sdist test envs
 from hypothesis import HealthCheck, given, settings  # noqa: E402
 from hypothesis import strategies as st  # noqa: E402
@@ -70,9 +71,7 @@ def _register(floating, target, faces=_CUBE_F, flags=_FLAGS, **kw):
 
 
 @given(
-    axis=st.tuples(*[st.floats(-1, 1)] * 3).filter(
-        lambda a: np.linalg.norm(a) > 0.3
-    ),
+    axis=st.tuples(*[st.floats(-1, 1)] * 3).filter(lambda a: np.linalg.norm(a) > 0.3),
     angle_deg=st.floats(-25, 25),
     t=st.tuples(*[st.floats(-0.5, 0.5)] * 3),
 )

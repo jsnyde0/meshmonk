@@ -55,10 +55,9 @@ TEST(CorrespondenceFilter, UnnormalizedAffinityRowsAreNotUnit) {
   const Eigen::VectorXf rowSums = A * Eigen::VectorXf::Ones(A.cols());
   EXPECT_GT((rowSums.array() - 1.0f).abs().maxCoeff(), 1e-2f);
   // Correspondences are still computed from a normalized copy.
-  EXPECT_LT((s.corrFeatures.leftCols(3) - s.target.leftCols(3))
-                .cwiseAbs()
-                .maxCoeff(),
-            1.5f);
+  EXPECT_LT(
+      (s.corrFeatures.leftCols(3) - s.target.leftCols(3)).cwiseAbs().maxCoeff(),
+      1.5f);
 }
 
 TEST(CorrespondenceFilter, SingleNeighbourOnIdenticalSetsReturnsTarget) {

@@ -14,7 +14,6 @@ the full profiling functionality.
 Tests are designed to pass in BOTH build variants.
 """
 
-
 import meshmonk
 import numpy as np
 import pytest
@@ -25,6 +24,7 @@ import pytest
 # ---------------------------------------------------------------------------
 
 from tests.conftest import DATA_DIR
+
 _TEMPLATE_1K = DATA_DIR / "Template_1K.obj"
 _DEMOFACE_1K = DATA_DIR / "DemoFace_1K.obj"
 
@@ -72,6 +72,7 @@ def _populate_accumulator_with_registration():
 # Import surface: all 5 names must be importable from meshmonk
 # ---------------------------------------------------------------------------
 
+
 class TestImportSurface:
     """All five profiling names must be importable and in __all__."""
 
@@ -109,6 +110,7 @@ class TestImportSurface:
 # ---------------------------------------------------------------------------
 # Return type contracts (hold in both ON and OFF builds)
 # ---------------------------------------------------------------------------
+
 
 class TestReturnTypes:
     """Return types must be correct regardless of MESHMONK_PROFILING build flag."""
@@ -149,6 +151,7 @@ class TestReturnTypes:
 # OFF-build no-op semantics (when profiling_enabled() is False)
 # ---------------------------------------------------------------------------
 
+
 class TestOffBuildNoOps:
     """When MESHMONK_PROFILING is not set, functions must return empty/zero."""
 
@@ -176,6 +179,7 @@ class TestOffBuildNoOps:
 # ---------------------------------------------------------------------------
 # ON-build semantics: peek/dump/reset contract
 # ---------------------------------------------------------------------------
+
 
 class TestOnBuildSemantics:
     """When MESHMONK_PROFILING is set, verify reset/peek/dump semantics."""
@@ -209,7 +213,9 @@ class TestOnBuildSemantics:
         snap1 = meshmonk.profiling_peek()
         snap2 = meshmonk.profiling_peek()
         assert len(snap1) > 0, "Expected non-empty accumulator after registration"
-        assert snap1 == snap2, "peek must not reset the accumulator: two consecutive peeks differ"
+        assert snap1 == snap2, (
+            "peek must not reset the accumulator: two consecutive peeks differ"
+        )
 
     def test_on_build_dump_resets_accumulator(self):
         """dump() must return the current snapshot AND reset the accumulator.
@@ -277,8 +283,9 @@ class TestOnBuildSemantics:
         meshmonk.profiling_calibrate(1000)
         snap = meshmonk.profiling_peek()
         # Accumulator must be completely empty — calibrate uses a local Profiler
-        assert snap == {}, \
+        assert snap == {}, (
             "calibrate must not touch the global accumulator (uses local Profiler)"
+        )
 
     def test_on_build_peek_dict_shape(self):
         """When accumulator has data, peek returns {label: {total_us, count}} shape."""
@@ -298,6 +305,7 @@ class TestOnBuildSemantics:
 # ---------------------------------------------------------------------------
 # Integration roundtrip: populate accumulator via registration
 # ---------------------------------------------------------------------------
+
 
 class TestProfilingRoundtrip:
     """Roundtrip test that populates the accumulator via actual registration.
@@ -328,7 +336,9 @@ class TestProfilingRoundtrip:
         assert snap4 == {}, "dump must have reset: post-dump peek should be empty"
 
         # The accumulator should have had some entries (instrumented callsites)
-        assert len(snap1) > 0, "Expected at least one profiling entry after registration"
+        assert len(snap1) > 0, (
+            "Expected at least one profiling entry after registration"
+        )
 
         # Verify shape of each entry
         for label, entry in snap1.items():

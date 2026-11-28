@@ -221,4 +221,3 @@ See ADR-002 for full rationale.
 
 1. **Baseline refresh cadence** — per minor release, per runner-image upgrade, or both? Known Limitations commits to "whichever comes first"; revisit after a week of CI noise data from 44m.
 2. **Should `6a5` land before or after `9f5`?** Both depend only on `44m`. `6a5` is riskier in terms of subtle state bugs (hoisted buffers might leak state across calls on re-entry) but lower in raw speedup. Recommend `9f5` first — bigger win, simpler to review.
-

@@ -23,6 +23,7 @@ def _utf8_env() -> dict:
 
 
 from tests.conftest import DATA_DIR
+
 TEMPLATE_OBJ = DATA_DIR / "Template.obj"
 DEMOFACE_OBJ = DATA_DIR / "demoFace.obj"
 

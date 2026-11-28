@@ -30,9 +30,9 @@ WORKSPACE = Path(__file__).parent.parent
 def test_ci_no_macos13():
     """ci.yml must not contain macos-13 runner entries."""
     ci_content = (WORKSPACE / ".github/workflows/ci.yml").read_text()
-    assert (
-        "macos-13" not in ci_content
-    ), "ci.yml still contains macos-13 entries (deprecated December 2025)"
+    assert "macos-13" not in ci_content, (
+        "ci.yml still contains macos-13 entries (deprecated December 2025)"
+    )
 
 
 def test_ci_test_command_excludes_silent_logger():
@@ -55,9 +55,9 @@ def test_ci_test_command_excludes_silent_logger():
     walk(ci)
     assert cmds, "ci.yml has no CIBW_TEST_COMMAND"
     for cmd in cmds:
-        assert (
-            "--ignore={project}/tests/test_silent_logger.py" in cmd.split()
-        ), "ci.yml CIBW_TEST_COMMAND must add --ignore for test_silent_logger.py"
+        assert "--ignore={project}/tests/test_silent_logger.py" in cmd.split(), (
+            "ci.yml CIBW_TEST_COMMAND must add --ignore for test_silent_logger.py"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -75,9 +75,9 @@ def test_pyproject_has_pyyaml():
     with open(WORKSPACE / "pyproject.toml", "rb") as f:
         data = tomllib.load(f)
     dev_deps = data["project"]["optional-dependencies"]["dev"]
-    assert any(
-        "pyyaml" in dep.lower() for dep in dev_deps
-    ), "pyproject.toml dev extra missing pyyaml"
+    assert any("pyyaml" in dep.lower() for dep in dev_deps), (
+        "pyproject.toml dev extra missing pyyaml"
+    )
 
 
 def test_pyproject_has_tomli():
@@ -85,9 +85,9 @@ def test_pyproject_has_tomli():
     with open(WORKSPACE / "pyproject.toml", "rb") as f:
         data = tomllib.load(f)
     dev_deps = data["project"]["optional-dependencies"]["dev"]
-    assert any(
-        "tomli" in dep.lower() for dep in dev_deps
-    ), "pyproject.toml dev extra missing tomli"
+    assert any("tomli" in dep.lower() for dep in dev_deps), (
+        "pyproject.toml dev extra missing tomli"
+    )
 
 
 def test_pyproject_cibuildwheel_cp312_override():
@@ -98,9 +98,9 @@ def test_pyproject_cibuildwheel_cp312_override():
     cp312_overrides = [o for o in overrides if o.get("select") == "cp312-*"]
     assert len(cp312_overrides) == 1, "Expected exactly one cp312-* override"
     env = cp312_overrides[0].get("environment", {})
-    assert (
-        env.get("SKBUILD_WHEEL_PY_API") == "cp312"
-    ), "cp312 override missing SKBUILD_WHEEL_PY_API = cp312"
+    assert env.get("SKBUILD_WHEEL_PY_API") == "cp312", (
+        "cp312 override missing SKBUILD_WHEEL_PY_API = cp312"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -115,9 +115,9 @@ def test_init_compiles():
         capture_output=True,
         text=True,
     )
-    assert (
-        result.returncode == 0
-    ), f"meshmonk/__init__.py has syntax errors:\n{result.stderr}"
+    assert result.returncode == 0, (
+        f"meshmonk/__init__.py has syntax errors:\n{result.stderr}"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -130,9 +130,9 @@ def test_adr001_has_amendment():
     adr_content = (
         WORKSPACE / "docs/decisions/ADR-001-meshmonk-modernization.md"
     ).read_text()
-    assert (
-        "Amendment (v0.3 implementation" in adr_content
-    ), "ADR-001 D2 is missing the v0.3 amendment"
+    assert "Amendment (v0.3 implementation" in adr_content, (
+        "ADR-001 D2 is missing the v0.3 amendment"
+    )
 
 
 def test_adr001_amendment_mentions_12_wheels():
@@ -140,9 +140,9 @@ def test_adr001_amendment_mentions_12_wheels():
     adr_content = (
         WORKSPACE / "docs/decisions/ADR-001-meshmonk-modernization.md"
     ).read_text()
-    assert (
-        "12 wheels" in adr_content
-    ), "ADR-001 amendment must mention 12 wheels strategy"
+    assert "12 wheels" in adr_content, (
+        "ADR-001 amendment must mention 12 wheels strategy"
+    )
 
 
 def test_adr001_amendment_mentions_cp312_floor():
@@ -150,9 +150,9 @@ def test_adr001_amendment_mentions_cp312_floor():
     adr_content = (
         WORKSPACE / "docs/decisions/ADR-001-meshmonk-modernization.md"
     ).read_text()
-    assert (
-        "3.12" in adr_content
-    ), "ADR-001 amendment must reference Python 3.12 as abi3 floor"
+    assert "3.12" in adr_content, (
+        "ADR-001 amendment must reference Python 3.12 as abi3 floor"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -163,6 +163,6 @@ def test_adr001_amendment_mentions_cp312_floor():
 def test_cmake_openmp_comment():
     """CMakeLists.txt must contain OpenMP verification comment."""
     cmake_content = (WORKSPACE / "CMakeLists.txt").read_text()
-    assert (
-        "OpenMP" in cmake_content
-    ), "CMakeLists.txt missing OpenMP verification comment"
+    assert "OpenMP" in cmake_content, (
+        "CMakeLists.txt missing OpenMP verification comment"
+    )

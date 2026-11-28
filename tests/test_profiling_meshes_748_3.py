@@ -8,7 +8,6 @@ Three parametrized tests over the six expected OBJ files (EXPECTED_MESHES):
 The tests only load and check the existing files; they do not run the generator.
 """
 
-
 import pytest
 
 from tests.conftest import DATA_DIR

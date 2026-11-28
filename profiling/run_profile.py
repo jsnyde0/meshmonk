@@ -18,6 +18,7 @@ history/2026-04-23-profiling-design.md for design context.
 # Pin threading env vars FIRST — before any import that might initialise a
 # BLAS thread pool (numpy/OpenBLAS/MKL reads OMP_NUM_THREADS at import time).
 import os
+
 os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["EIGEN_DONT_PARALLELIZE"] = "1"
 
@@ -250,7 +251,9 @@ def collect_stats(measured: list, overhead_us: float) -> dict:
         corrected_total_us = max(0.0, corrected_total_us)
 
         # ms per call (corrected)
-        ms_per_call = (corrected_total_us / median_count / 1000.0) if median_count > 0 else 0.0
+        ms_per_call = (
+            (corrected_total_us / median_count / 1000.0) if median_count > 0 else 0.0
+        )
 
         stats[label] = {
             "median_total_us": median_total_us,
@@ -346,7 +349,11 @@ def _complexity_bucket(k: float) -> str:
     """
     if np.isnan(k):
         return "n/a (insufficient tiers)"
-    candidates = [(1.0, "k≈1.0 (linear)"), (1.16, "k≈1.16 (n·log n)"), (2.0, "k≈2.0 (quadratic)")]
+    candidates = [
+        (1.0, "k≈1.0 (linear)"),
+        (1.16, "k≈1.16 (n·log n)"),
+        (2.0, "k≈2.0 (quadratic)"),
+    ]
     c, label = min(candidates, key=lambda cl: abs(k - cl[0]))
     if abs(k - c) < 0.2:
         return label
@@ -362,7 +369,9 @@ def _pyramid_reconcile_check(stats: dict, mode: str) -> str:
         return ""
 
     bare_key = "NonrigidRegistration::update"
-    layer_keys = [k for k in stats if k.startswith("NonrigidRegistration::update/layer")]
+    layer_keys = [
+        k for k in stats if k.startswith("NonrigidRegistration::update/layer")
+    ]
 
     if not layer_keys or bare_key not in stats:
         return ""
@@ -426,6 +435,7 @@ def generate_report(
 
     try:
         import multiprocessing
+
         cpu_cores = multiprocessing.cpu_count()
     except Exception:
         cpu_cores = "unknown"
@@ -438,12 +448,18 @@ def generate_report(
         compiler = "unknown"
 
     try:
-        git_sha = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=str(REPO_ROOT)
-        ).strip().decode()
-        git_short = subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"], cwd=str(REPO_ROOT)
-        ).strip().decode()
+        git_sha = (
+            subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=str(REPO_ROOT))
+            .strip()
+            .decode()
+        )
+        git_short = (
+            subprocess.check_output(
+                ["git", "rev-parse", "--short", "HEAD"], cwd=str(REPO_ROOT)
+            )
+            .strip()
+            .decode()
+        )
     except Exception:
         git_sha = "unknown"
         git_short = "unknown"
@@ -451,8 +467,12 @@ def generate_report(
     # Mesh SHA-256 for each tier's Template + DemoFace
     mesh_sha = {}
     for name in [
-        "Template_1K", "Template_10K", "Template_100K",
-        "DemoFace_1K", "DemoFace_10K", "DemoFace_100K",
+        "Template_1K",
+        "Template_10K",
+        "Template_100K",
+        "DemoFace_1K",
+        "DemoFace_10K",
+        "DemoFace_100K",
     ]:
         p = REPO_ROOT / "data" / f"{name}.obj"
         if p.exists():
@@ -547,7 +567,9 @@ are noted inline.
                     f"| {notes} |"
                 )
 
-            table_rows = "\n".join(rows) if rows else "| (no data) | — | — | — | — | — | |"
+            table_rows = (
+                "\n".join(rows) if rows else "| (no data) | — | — | — | — | — | |"
+            )
 
             per_tier_sections.append(
                 f"\n### Tier: {tier.upper()} ({n_verts_map.get(tier, '?')} vertices) — {mode}\n\n"
@@ -584,7 +606,9 @@ are noted inline.
                     f"| `{label}` | {mode} | {k_str} | {bucket} | {note} |"
                 )
 
-    scaling_table = "\n".join(scaling_rows) if scaling_rows else "| (no data) | — | — | — | — |"
+    scaling_table = (
+        "\n".join(scaling_rows) if scaling_rows else "| (no data) | — | — | — | — |"
+    )
 
     scaling_section = f"""## Scaling Exponents (log-log fit across 1K / 10K / 100K)
 
@@ -630,9 +654,14 @@ are noted inline.
     best_candidates = {}
     for label, mode, tier, v in candidates:
         lm = (label, mode)
-        if lm not in best_candidates or v["share_pct"] > best_candidates[lm][3]["share_pct"]:
+        if (
+            lm not in best_candidates
+            or v["share_pct"] > best_candidates[lm][3]["share_pct"]
+        ):
             best_candidates[lm] = (label, mode, tier, v)
-    candidates = sorted(best_candidates.values(), key=lambda x: x[3]["share_pct"], reverse=True)
+    candidates = sorted(
+        best_candidates.values(), key=lambda x: x[3]["share_pct"], reverse=True
+    )
 
     candidate_text_parts = []
     for label, mode, tier, v in candidates:
@@ -643,7 +672,9 @@ are noted inline.
         if v["ms_per_call"] > 5.0 * (15e-3):  # fork-join ~15us threshold
             tool_suggest = "OpenMP (ms/call >> fork-join cost)"
         else:
-            tool_suggest = "algorithmic / Eigen-level (fork-join overhead too high for OpenMP)"
+            tool_suggest = (
+                "algorithmic / Eigen-level (fork-join overhead too high for OpenMP)"
+            )
         fj_warn = ""
         if fj_ratio > 10.0:
             fj_warn = (
@@ -660,7 +691,9 @@ are noted inline.
             f" ({fj_ratio:.1f}% of label wall time){fj_warn}"
         )
 
-    candidates_md = "\n\n".join(candidate_text_parts) if candidate_text_parts else "(none)"
+    candidates_md = (
+        "\n\n".join(candidate_text_parts) if candidate_text_parts else "(none)"
+    )
 
     # Below threshold summary
     below_labels = set(label for label, _, _, _ in below_threshold)
@@ -736,11 +769,17 @@ def _sanity_checks(modes: list[str]) -> list[tuple[str, str]]:
     Only needles that come from measured data are checked: the report's own
     template text (Methodology block, static section labels) would pass vacuously.
     """
-    checks = [("NeighbourFinder::update", "NeighbourFinder::update missing from report")]
+    checks = [
+        ("NeighbourFinder::update", "NeighbourFinder::update missing from report")
+    ]
     if "rigid" in modes:
-        checks.append(("RigidRegistration::update", "RigidRegistration::update missing"))
+        checks.append(
+            ("RigidRegistration::update", "RigidRegistration::update missing")
+        )
     if "nonrigid" in modes or "pyramid" in modes:
-        checks.append(("ViscoElasticTransformer", "No ViscoElasticTransformer label in report"))
+        checks.append(
+            ("ViscoElasticTransformer", "No ViscoElasticTransformer label in report")
+        )
     return checks
 
 
@@ -782,18 +821,26 @@ def main() -> None:
         print(f"  Floating: {n_verts} vertices, Target: {feat_t.shape[0]} vertices")
 
         for mode in args.modes:
-            print(f"  Running {mode} at {tier.upper()} ({args.warmup} warmup + {args.runs} runs) ...")
+            print(
+                f"  Running {mode} at {tier.upper()} ({args.warmup} warmup + {args.runs} runs) ..."
+            )
             all_data = []
             for rep in range(args.warmup + args.runs):
                 meshmonk.profiling_reset()
-                run_registration(mode, feat_f, faces_f, flags_f, feat_t, faces_t, flags_t)
+                run_registration(
+                    mode, feat_f, faces_f, flags_f, feat_t, faces_t, flags_t
+                )
                 data = meshmonk.profiling_dump()
                 all_data.append(data)
                 if rep < args.warmup:
-                    print(f"    rep {rep + 1}/{args.warmup + args.runs} (warmup) — {len(data)} labels")
+                    print(
+                        f"    rep {rep + 1}/{args.warmup + args.runs} (warmup) — {len(data)} labels"
+                    )
                 else:
-                    print(f"    rep {rep + 1}/{args.warmup + args.runs} — {len(data)} labels")
-            measured = all_data[args.warmup:]  # discard warmup runs
+                    print(
+                        f"    rep {rep + 1}/{args.warmup + args.runs} — {len(data)} labels"
+                    )
+            measured = all_data[args.warmup :]  # discard warmup runs
             stats_by_tier_mode[(tier, mode)] = collect_stats(measured, overhead_us)
             n_labels = len(stats_by_tier_mode[(tier, mode)])
             print(f"  {mode} at {tier.upper()}: {n_labels} labels collected")
@@ -814,16 +861,22 @@ def main() -> None:
 
     # Step 7: Generate report
     print("\nGenerating report ...")
-    report_md = generate_report(args, overhead_ns, stats_by_tier_mode, scaling_exponents, cal_runs=cal_runs)
+    report_md = generate_report(
+        args, overhead_ns, stats_by_tier_mode, scaling_exponents, cal_runs=cal_runs
+    )
 
     # Step 8: Write report to file
     if args.out:
         out_path = Path(args.out)
     else:
         try:
-            git_short = subprocess.check_output(
-                ["git", "rev-parse", "--short", "HEAD"], cwd=str(REPO_ROOT)
-            ).strip().decode()
+            git_short = (
+                subprocess.check_output(
+                    ["git", "rev-parse", "--short", "HEAD"], cwd=str(REPO_ROOT)
+                )
+                .strip()
+                .decode()
+            )
         except Exception:
             git_short = "unknown"
         today = datetime.date.today().strftime("%Y%m%d")
@@ -852,7 +905,9 @@ def main() -> None:
     if all_passed:
         print("\nAll sanity checks passed — report is ready.")
     else:
-        print("\nWARNING: Some sanity checks failed — review the report before committing.")
+        print(
+            "\nWARNING: Some sanity checks failed — review the report before committing."
+        )
         sys.exit(1)
 
 
