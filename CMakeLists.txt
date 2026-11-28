@@ -40,6 +40,13 @@ find_package(nanobind CONFIG REQUIRED)
 option(MESHMONK_PROFILING "Enable registration profiling instrumentation" OFF)
 add_subdirectory(library)
 
+# --- C++ unit tests (opt-in; default wheel build is unaffected) ---
+option(MESHMONK_BUILD_TESTS "Build the gtest C++ unit tests" OFF)
+if(MESHMONK_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests/cpp)
+endif()
+
 # --- nanobind extension module ---
 nanobind_add_module(_meshmonk_core STABLE_ABI bindings/bindings.cpp)
 # OpenMP: verified not linked. vci_openmp() defined but never invoked in

@@ -44,3 +44,22 @@ uv pip install .
 ```bash
 pytest
 ```
+
+### C++ unit tests (gtest)
+
+Focused unit tests for the core classes (`RigidTransformer`,
+`ViscoElasticTransformer`, `Downsampler`, `CorrespondenceFilter`,
+`InlierDetector`) live in `tests/cpp/`. They are opt-in via
+`MESHMONK_BUILD_TESTS` (default `OFF`), so the wheel/Python build is unchanged.
+
+```bash
+# nanobind must be importable by the configured Python (the root CMakeLists
+# requires it): e.g. `uv pip install "nanobind<3"` in your venv.
+cmake -S . -B build-cpptest -DMESHMONK_BUILD_TESTS=ON
+cmake --build build-cpptest -j8 --target meshmonk_cpp_tests
+ctest --test-dir build-cpptest --output-on-failure
+```
+
+GoogleTest is taken from the system (`find_package(GTest)`, e.g.
+`apt install libgtest-dev` / `pacman -S gtest`); only if none is found does
+CMake fetch a pinned release. CI runs this as the `cpp-tests` job on Ubuntu.

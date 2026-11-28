@@ -83,3 +83,4 @@ demo/e2e_result.png
 # pytest-benchmark results directory (local runs only)
 # benchmarks/baseline.json is explicitly tracked (committed baseline)
 .benchmarks/
+build-cpptest*/
