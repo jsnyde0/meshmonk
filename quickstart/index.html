@@ -477,6 +477,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="2. Rigid registration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#template-and-target-differ-in-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Template and target differ in size
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -886,6 +903,21 @@ registered = trimesh.Trimesh(
 )
 registered.export(&quot;registered_rigid.obj&quot;)
 </code></pre>
+<h3 id="template-and-target-differ-in-size">Template and target differ in size</h3>
+<p>If the template is a different size from the target (for example a generic
+template against a child's face scan), allow a uniform scale in the rigid step
+with <code>use_scaling=True</code>. The transform then has rotation, translation and one
+scale factor:</p>
+<pre><code class="language-python">result = meshmonk.rigid_register(
+    floating=floating,
+    target=target,
+    num_iterations=80,
+    use_scaling=True,
+)
+</code></pre>
+<p>Run this before nonrigid registration so the nonrigid step starts from a
+template of the right size. <code>nonrigid_register</code> and <code>pyramid_register</code> do it for
+you when passed <code>rigid_params={"use_scaling": True}</code>.</p>
 <hr />
 <h2 id="3-pyramid-multi-resolution-nonrigid-registration">3. Pyramid (multi-resolution nonrigid) registration</h2>
 <p>For dense surface matching, use pyramid registration. It runs nonrigid registration

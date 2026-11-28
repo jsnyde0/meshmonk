@@ -793,6 +793,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#coordinate-units-keep-meshes-near-millimetre-scale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coordinate units — keep meshes near millimetre scale
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#assessing-registration-quality" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assessing registration quality
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -992,6 +1014,43 @@ nonrigid:</p>
     num_iterations=100,
 )
 </code></pre>
+<hr />
+<h2 id="coordinate-units-keep-meshes-near-millimetre-scale">Coordinate units — keep meshes near millimetre scale</h2>
+<p><strong>Gotcha:</strong> The inlier detector clamps its distance scale (sigma) to <code>[0.1, 10]</code>
+in the mesh's own units. That range suits faces in millimetres. With much larger
+coordinates every point is judged an outlier, and nonrigid registration raises
+<code>MeshMonkError(InsufficientInliers)</code>. Very large coordinates also overflow float32
+inside the rigid step, which raises <code>MeshMonkError(DecompositionFailed)</code> (the old
+"eigenvector decomposer on Q failed" message).</p>
+<p><strong>How to avoid:</strong> Rescale both meshes into millimetre-like units before
+registering, and scale the result back afterwards.</p>
+<hr />
+<h2 id="assessing-registration-quality">Assessing registration quality</h2>
+<p>MeshMonk has no single built-in accuracy score, and you rarely have landmarks. Two
+checks on the result work without landmarks:</p>
+<ol>
+<li><strong>Inlier weights.</strong> <code>nonrigid_register</code> and <code>pyramid_register</code> return
+   <code>final_inlier_weights</code>: one value in <code>[0, 1]</code> per template vertex. A low mean, or
+   large regions near 0, mean the template found no matching surface there (holes,
+   hair, a bad starting pose).</li>
+<li><strong>Surface distance.</strong> Measure how far each aligned template vertex lies from the
+   target. The nearest target vertex is a close upper bound on the distance to the
+   target surface when the target is dense. With scipy:</li>
+</ol>
+<pre><code class="language-python">import numpy as np
+from scipy.spatial import cKDTree
+
+distance, _ = cKDTree(target_vertices).query(result.aligned_vertices)
+weights = result.final_inlier_weights
+print(&quot;mean distance:&quot;, distance.mean())
+print(&quot;95th percentile:&quot;, np.percentile(distance, 95))
+print(&quot;mean distance over inliers:&quot;, np.average(distance, weights=weights))
+</code></pre>
+<p>For exact point-to-surface distance use
+<code>trimesh.proximity.closest_point(target_mesh, result.aligned_vertices)</code> (needs the
+<code>rtree</code> package). Distances are in the meshes' units (millimetres for typical face
+scans). Check the
+95th percentile as well as the mean: a good mean can hide one badly fitted region.</p>
 
 
 
