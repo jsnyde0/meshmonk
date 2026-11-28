@@ -8,7 +8,7 @@
 
 ## Headline
 
-**Local loops are green; CI is red end to end and has been since at least 2026-04-24.** No PR-CI cell has reached `pytest` in that window, and the nightly benchmark gate has failed on 40 of 40 nights. The repo's working gate is the local command in `.claude/harness.md`, and that gate still passes.
+**Local loops are green; CI is red end to end and has been since at least 2026-04-24.** No PR-CI cell has reached `pytest` in that window, and the nightly benchmark gate has failed on 40 of 40 nights. The repo's working gate is the local command in `.claude/verification.md`, and that gate still passes.
 
 ## What ran
 
@@ -57,7 +57,7 @@ Why local is green while CI is red:
 
 ## Mechanism notes (for the inventory rewrite, mm-fr7)
 
-- **Gate command** (`.claude/harness.md`): `uv run pytest tests/ -q --ignore=tests/test_golden.py && uv run pytest tests/test_golden.py -v -m "not advisory"`. Catches binding/API/CLI regressions plus numeric drift on the real face scan. Less useful for: perf, profiling-ON code, installed-wheel layout, unpinned-dependency drift (the lockfile masks it). The documented ~48s total held on an idle host; today it took ~4.5 min on a loaded one.
+- **Gate command** (`.claude/verification.md`): `uv run pytest tests/ -q --ignore=tests/test_golden.py && uv run pytest tests/test_golden.py -v -m "not advisory"`. Catches binding/API/CLI regressions plus numeric drift on the real face scan. Less useful for: perf, profiling-ON code, installed-wheel layout, unpinned-dependency drift (the lockfile masks it). The documented ~48s total held on an idle host; today it took ~4.5 min on a loaded one.
 - **Golden Tier 3** is the only loop that compares real nonrigid/pyramid output numerically. Keep it in the dispatch gate. Tier 3.5 legacy-baseline stays advisory (cross-platform FP drift).
 - **Stub check**: CI-only (nanobind stubgen plus AST compare against tracked `meshmonk/_meshmonk_core.pyi`). It catches binding signature drift without a C++ test. Run it from outside the source tree.
 - **Benchmarks**: useful locally only as before/after on the same idle host (ADR-002 D4). The committed baseline is meaningless off its capture machine.
@@ -94,7 +94,7 @@ The builder's rungs here stop at pytest + CliRunner on the repo checkout. A buil
 | mm-63v | 3 | design-free | C++ warnings + ASan/UBSan leg |
 | mm-fzg | 3 | design-free | Demo scripts unexercised; `demo/Template.obj` drifts from `data/` |
 | mm-17k | 3 | design-free | 8 profiling-ON tests skip everywhere; no ON build leg |
-| mm-fr7 | 3 | design-free | Move `.claude/harness.md` to canonical `.claude/verification.md` with rungs + fit profiles |
+| mm-fr7 | 3 | design-free | Move `.claude/verification.md` to canonical `.claude/verification.md` with rungs + fit profiles |
 | mm-sao | 3 | needs-design | Scaffold `verify-meshmonk` skill for non-author journey walks |
 | mm-e1n | 4 | needs-design | Mutation testing: layer and tool choice |
 

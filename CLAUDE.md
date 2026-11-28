@@ -52,12 +52,10 @@ bd close <id>         # Complete work
 
 ## Build & Test
 
-_Add your build and test commands here_
+Verification inventory, rungs and fit profiles: `.claude/verification.md`. Gate command (needs `uv sync --extra dev --extra io` once):
 
 ```bash
-# Example:
-# npm install
-# npm test
+uv run pytest tests/ -q --ignore=tests/test_golden.py && uv run pytest tests/test_golden.py -v -m "not advisory"
 ```
 
 ## Architecture Overview
