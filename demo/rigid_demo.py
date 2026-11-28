@@ -7,13 +7,13 @@ Usage:
 from __future__ import annotations
 
 import time
-from pathlib import Path
 
 import numpy as np
 
 import meshmonk
 from _common import (
     FLOATING,
+    OUT_DIR,
     TARGET,
     load_meshes,
     multi_view_plot,
@@ -22,9 +22,8 @@ from _common import (
     summarise,
 )
 
-HERE = Path(__file__).parent
-OUT_MESH = HERE / "rigid_output.obj"
-OUT_PNG = HERE / "rigid_result.png"
+OUT_MESH = OUT_DIR / "rigid_output.obj"
+OUT_PNG = OUT_DIR / "rigid_result.png"
 
 
 def main() -> None:

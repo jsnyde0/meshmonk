@@ -12,12 +12,12 @@ Usage:
 from __future__ import annotations
 
 import time
-from pathlib import Path
 
 import numpy as np
 
 import meshmonk
 from _common import (
+    OUT_DIR,
     load_meshes,
     multi_view_plot,
     quiet_stderr,
@@ -25,10 +25,9 @@ from _common import (
     summarise,
 )
 
-HERE = Path(__file__).parent
-OUT_RIGID = HERE / "nonrigid_input_rigid.obj"  # rigid pre-alignment (nonrigid input)
-OUT_MESH = HERE / "nonrigid_output.obj"
-OUT_PNG = HERE / "nonrigid_result.png"
+OUT_RIGID = OUT_DIR / "nonrigid_input_rigid.obj"  # rigid pre-alignment (nonrigid input)
+OUT_MESH = OUT_DIR / "nonrigid_output.obj"
+OUT_PNG = OUT_DIR / "nonrigid_result.png"
 
 
 def main() -> None:

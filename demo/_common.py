@@ -11,6 +11,8 @@ import numpy as np
 HERE = Path(__file__).parent
 FLOATING = HERE / "Template.obj"
 TARGET = HERE / "demoFace.obj"
+# Outputs land next to the scripts unless MESHMONK_DEMO_OUT redirects them (tests use a tmp dir).
+OUT_DIR = Path(os.environ.get("MESHMONK_DEMO_OUT", HERE))
 
 
 @contextlib.contextmanager

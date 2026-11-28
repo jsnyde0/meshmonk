@@ -38,6 +38,7 @@ import meshmonk
 from _common import (
     _view_axes,
     _zoom_bounds,
+    OUT_DIR,
     load_meshes,
     multi_view_plot,
     quiet_stderr,
@@ -45,7 +46,6 @@ from _common import (
     summarise,
 )
 
-HERE = Path(__file__).parent
 
 
 def _compare_plot(floating_v, target_v, stages: list[dict], out_png: Path) -> None:
@@ -159,12 +159,12 @@ def main() -> None:
     aligned_rigid = r_rigid.aligned_vertices
     feat_after_rigid = r_rigid.aligned_features
     print(f"  done in {elapsed:.1f}s  iterations={r_rigid.iterations_run}")
-    save_obj(aligned_rigid, floating_f, HERE / "e2e_rigid.obj")
+    save_obj(aligned_rigid, floating_f, OUT_DIR / "e2e_rigid.obj")
     multi_view_plot(
         floating_v,
         target_v,
         aligned_rigid,
-        HERE / "e2e_rigid.png",
+        OUT_DIR / "e2e_rigid.png",
         title="Stage 1: rigid  (original → rigid)",
     )
     stages.append({"name": "rigid", "aligned": aligned_rigid, "elapsed": elapsed})
@@ -185,12 +185,12 @@ def main() -> None:
     print(
         f"  done in {elapsed:.1f}s  mean-inlier={r_nonrigid.final_inlier_weights.mean():.3f}"
     )
-    save_obj(aligned_nonrigid, floating_f, HERE / "e2e_nonrigid.obj")
+    save_obj(aligned_nonrigid, floating_f, OUT_DIR / "e2e_nonrigid.obj")
     multi_view_plot(
         aligned_rigid,
         target_v,
         aligned_nonrigid,
-        HERE / "e2e_nonrigid.png",
+        OUT_DIR / "e2e_nonrigid.png",
         title="Stage 2a: nonrigid  (rigid → nonrigid)",
     )
     stages.append({"name": "nonrigid", "aligned": aligned_nonrigid, "elapsed": elapsed})
@@ -213,19 +213,19 @@ def main() -> None:
         f"  done in {elapsed:.1f}s  per-layer={r_pyramid.per_layer_iterations}  "
         f"mean-inlier={r_pyramid.final_inlier_weights.mean():.3f}"
     )
-    save_obj(aligned_pyramid, floating_f, HERE / "e2e_pyramid.obj")
+    save_obj(aligned_pyramid, floating_f, OUT_DIR / "e2e_pyramid.obj")
     multi_view_plot(
         aligned_rigid,
         target_v,
         aligned_pyramid,
-        HERE / "e2e_pyramid.png",
+        OUT_DIR / "e2e_pyramid.png",
         title="Stage 2b: pyramid  (rigid → pyramid)",
     )
     stages.append({"name": "pyramid", "aligned": aligned_pyramid, "elapsed": elapsed})
 
     # -- Cumulative comparison --
     print("\nRendering comparison plot...")
-    _compare_plot(floating_v, target_v, stages, HERE / "e2e_compare.png")
+    _compare_plot(floating_v, target_v, stages, OUT_DIR / "e2e_compare.png")
 
     # Summary: rigid is cumulative; nonrigid/pyramid are both measured from rigid.
     print("\nSummary:")
