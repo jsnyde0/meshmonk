@@ -4,9 +4,9 @@ Canonical per-repo inventory of verification mechanisms, rungs of reach, and fit
 
 ## CI state
 
-Since 2026-11-28 (commits `997ceaa..524289c`) the PR CI matrix reaches pytest: the stub check runs outside the checkout, and tests that spawn `python -c` subprocesses run them with `cwd=tmp_path`, so the source `meshmonk/` directory no longer shadows the installed package. Ubuntu cells are green, macOS moved to `macos-15`, and Windows is fixed via `.gitattributes` (`*.obj` and `*.csv` marked `-text`). Final CI state: pending confirmation.
+Since 2026-11-28 (commits `997ceaa..524289c`) the PR CI matrix reaches pytest: the stub check runs outside the checkout, and tests that spawn `python -c` subprocesses run them with `cwd=tmp_path`, so the source `meshmonk/` directory no longer shadows the installed package. Ubuntu cells are green, macOS moved to `macos-15`, and Windows is fixed via `.gitattributes` (`*.obj` and `*.csv` marked `-text`).
 
-<!-- CI-STATE -->
+Observed 2026-11-28, run 46130454857 on `16d2685`: every job green (17 build-and-test cells incl. windows + macos-15, typecheck, C++ unit tests, integration, cibuildwheel, docs) except **pre-commit**, red only on clang-format of `library/src/CorrespondenceFilter.cpp` and `SymmetricCorrespondenceFilter.cpp` from `0a76ac6` (mm-rx9). Run `uvx pre-commit install` in every worktree so this is caught at commit time.
 
 Still open (see the audit for beads): nightly benchmark gate red (mm-f2v, baseline not from the runner profile), no required checks or alerting (mm-dky).
 
