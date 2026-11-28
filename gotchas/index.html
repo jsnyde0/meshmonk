@@ -872,7 +872,9 @@ aligned = np.asarray(result.aligned_vertices, dtype=np.float64)
 <h2 id="face-dtype-and-shape-must-be-triangles-signed-int">Face dtype and shape — must be triangles, signed int</h2>
 <p><strong>Gotcha:</strong> The C++ core requires face arrays to be <code>(M, 3)</code> signed int32 — exactly
 3 columns (triangles). Quad meshes and polygon soups are not supported. Passing a
-face array with 4 or more columns raises a <code>DegenerateInput</code> error.</p>
+face array with 4 or more columns raises a <code>DegenerateInput</code> error. Every face index
+must lie in <code>[0, num_vertices)</code>; a negative or too-large index raises
+<code>MeshMonkError(DegenerateInput)</code> naming the offending array.</p>
 <p><strong>Why it matters:</strong> Some mesh loaders produce quad meshes (e.g., from CAD software
 or subdivision surfaces). <code>trimesh.load</code> triangulates automatically for most formats,
 but not all.</p>
