@@ -14,15 +14,20 @@
 class ScopedTimer;
 
 struct ProfileEntry {
-  uint64_t total_us{0};
+  uint64_t total_us{0}; // derived from total_ns; the exported field (ADR-004)
   uint64_t count{0};
+  uint64_t total_ns{0};
 };
 
 class Profiler {
 public:
-  void record(const std::string &label, uint64_t us) {
+  // Accumulates nanoseconds and derives total_us from the running sum, so
+  // many sub-microsecond scopes (e.g. per-query tree_query) are not each
+  // truncated to zero (bead mm-u0v).
+  void record(const std::string &label, uint64_t ns) {
     auto &e = entries_[label];
-    e.total_us += us;
+    e.total_ns += ns;
+    e.total_us = e.total_ns / 1000;
     e.count += 1;
   }
   // Out-of-line definition below, after ScopedTimer is fully defined.
@@ -45,7 +50,7 @@ public:
   explicit ScopedTimer(const std::string &label, Profiler &p)
       : label_(label), profiler_(p), start_(std::chrono::steady_clock::now()) {}
   ~ScopedTimer() {
-    auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
+    auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
                        std::chrono::steady_clock::now() - start_)
                        .count();
     profiler_.record(label_, static_cast<uint64_t>(elapsed));
