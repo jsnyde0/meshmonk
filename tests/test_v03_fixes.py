@@ -156,13 +156,13 @@ def test_cli_download_network_error_exits_1_and_cleans_partial(
     monkeypatch, tmp_path, exc
 ):
     """URLError and plain OSError both exit 1 and remove a partial file."""
-    import click
+    import typer
 
     def urlopen(_url, **_kwargs):
         raise exc
 
     (tmp_path / "Template.obj").write_bytes(b"partial")
-    with pytest.raises((SystemExit, click.exceptions.Exit)) as ei:
+    with pytest.raises((SystemExit, typer.Exit)) as ei:
         _download(monkeypatch, tmp_path, urlopen)()
     assert ei.value.exit_code == 1
     assert not (tmp_path / "Template.obj").exists()
@@ -184,10 +184,10 @@ def test_cli_download_passes_timeout_30(monkeypatch, tmp_path):
 
 
 def test_cli_download_sha_mismatch_exits_1_and_removes_file(monkeypatch, tmp_path):
-    import click
+    import typer
 
     assets = {"a.obj": {"url": "http://x/a.obj", "sha256": "0" * 64}}
-    with pytest.raises((SystemExit, click.exceptions.Exit)) as ei:
+    with pytest.raises((SystemExit, typer.Exit)) as ei:
         _download(monkeypatch, tmp_path, lambda url, timeout=None: _Resp(b"x"), assets)()
     assert ei.value.exit_code == 1
     assert not (tmp_path / "a.obj").exists()

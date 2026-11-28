@@ -164,7 +164,8 @@ jobs:
         run: |
           uv pip install --system "nanobind<3"
           # import the .so directly (as CMake's nanobind_add_stub does), not via the meshmonk package; -P mirrors INCLUDE_PRIVATE in CMakeLists.txt
-          SO_DIR=$(python -c "import importlib.util as u,os; print(os.path.dirname(u.find_spec('meshmonk._meshmonk_core').origin))")
+          # run from outside the checkout: python -c puts CWD on sys.path, and the source meshmonk/ (no .so) would shadow the installed package
+          SO_DIR=$(cd "$RUNNER_TEMP" && python -c "import importlib.util as u,os; print(os.path.dirname(u.find_spec('meshmonk._meshmonk_core').origin))")
           python -m nanobind.stubgen -P -i "$SO_DIR" -m _meshmonk_core -o "$RUNNER_TEMP/gen.pyi"
           # AST compare: robust to formatting/comments, fails on any added/removed/changed binding
           python -c "import ast,sys; d=lambda f: ast.dump(ast.parse(open(f).read())); sys.exit(0 if d(sys.argv[1])==d(sys.argv[2]) else 'tracked meshmonk/_meshmonk_core.pyi is stale vs built module; regenerate and commit it')" "$RUNNER_TEMP/gen.pyi" meshmonk/_meshmonk_core.pyi

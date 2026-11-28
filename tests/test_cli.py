@@ -47,12 +47,12 @@ def test_cli_module_importable():
 
 def test_require_trimesh_missing_gives_clear_error(monkeypatch, capsys):
     """Without trimesh, _require_trimesh exits 1 with the install hint."""
-    import click
+    import typer
 
     import meshmonk.cli as cli
 
     monkeypatch.setitem(sys.modules, "trimesh", None)  # makes `import trimesh` raise
-    with pytest.raises((SystemExit, click.exceptions.Exit)) as ei:
+    with pytest.raises((SystemExit, typer.Exit)) as ei:
         cli._require_trimesh()
     assert ei.value.exit_code == 1
     assert "trimesh is required" in capsys.readouterr().err
@@ -325,6 +325,9 @@ def test_demo_runs_rigid_mode(runner, app, monkeypatch, tmp_path):
     # _CACHE_DIR is bound at import; patch it so the empty cache falls through
     # to cli._REPO_DATA_DIR and demo_result.obj lands in tmp_path
     monkeypatch.setattr(cli, "_CACHE_DIR", tmp_path)
+    # A wheel install has no data/ beside the package; point the fallback at
+    # the checkout's data/ so the test exercises the same lookup either way.
+    monkeypatch.setattr(cli, "_REPO_DATA_DIR", DATA_DIR)
     result = runner.invoke(app, ["demo", "rigid"])
     assert result.exit_code == 0, result.output
     assert (tmp_path / "demo_result.obj").stat().st_size > 0
