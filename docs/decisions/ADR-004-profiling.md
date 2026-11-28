@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-04-23  
-**Design:** [Profiling design doc](../../history/2026-04-23-profiling-design.md)  
+**Design:** [Profiling design doc](https://github.com/jsnyde0/meshmonk/blob/main/history/2026-04-23-profiling-design.md)  
 **Parent:** [ADR-001 meshmonk-modernization](./ADR-001-meshmonk-modernization.md)  
 **Related:** Bead `meshmonk-modernization-748`
 

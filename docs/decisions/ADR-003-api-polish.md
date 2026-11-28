@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-04-22  
-**Design:** [API polish design doc](../../history/2026-04-22-api-polish-design.md)  
+**Design:** [API polish design doc](https://github.com/jsnyde0/meshmonk/blob/main/history/2026-04-22-api-polish-design.md)  
 **Parent:** [ADR-001 meshmonk-modernization](./ADR-001-meshmonk-modernization.md)  
 **Related:** Beads `meshmonk-modernization-hnf`, `-xvu`, `-h31`
 

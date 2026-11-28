@@ -2,10 +2,10 @@
 
 **Status:** Accepted
 **Date:** 2026-04-23
-**Design:** [NeighbourFinder profiling design doc](../../history/2026-04-23-neighbourfinder-profiling-design.md)
+**Design:** [NeighbourFinder profiling design doc](https://github.com/jsnyde0/meshmonk/blob/main/history/2026-04-23-neighbourfinder-profiling-design.md)
 **Parent:** [ADR-004 profiling infrastructure](./ADR-004-profiling.md)
 **Related:** [ADR-005 NeighbourFinder OpenMP](./ADR-005-neighbourfinder-openmp.md) (superseded — not implemented)
-**Evidence:** [NeighbourFinder breakdown 20260423](../../docs/perf/neighbourfinder-breakdown-20260423-239b4cb.md)
+**Evidence:** [NeighbourFinder breakdown 20260423](../perf/neighbourfinder-breakdown-20260423-239b4cb.md)
 
 ## Outcome
 

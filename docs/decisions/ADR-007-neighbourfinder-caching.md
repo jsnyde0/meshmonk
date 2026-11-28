@@ -4,7 +4,7 @@
 **Date:** 2026-04-24
 **Parent:** [ADR-006 NeighbourFinder profiling](./ADR-006-neighbourfinder-profiling.md)
 **Decision tree:** [bead 5jf follow-up](#decision-tree-context)
-**Evidence:** before [hotspot-profile-20260424-(baseline)](../../docs/perf/neighbourfinder-breakdown-20260423-239b4cb.md); after [neighbourfinder-caching-20260424.md](../../docs/perf/neighbourfinder-caching-20260424.md)
+**Evidence:** before [hotspot-profile-20260424-(baseline)](../perf/neighbourfinder-breakdown-20260423-239b4cb.md); after [neighbourfinder-caching-20260424.md](../perf/neighbourfinder-caching-20260424.md)
 
 ## Outcome
 

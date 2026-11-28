@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-04-21
-**Design:** [Perf track design doc](../../history/2026-04-21-perf-track-design.md)
+**Design:** [Perf track design doc](https://github.com/jsnyde0/meshmonk/blob/main/history/2026-04-21-perf-track-design.md)
 **Parent:** [ADR-001 meshmonk-modernization](./ADR-001-meshmonk-modernization.md)
 **Related:** Beads `meshmonk-modernization-44m`, `-9f5`, `-6a5`, `-bdt`
 
@@ -358,6 +358,6 @@ The four perf beads are cohesive precisely because they share the measurement me
 
 ## Related
 
-- [Perf track design doc](../../history/2026-04-21-perf-track-design.md) — implementation details
+- [Perf track design doc](https://github.com/jsnyde0/meshmonk/blob/main/history/2026-04-21-perf-track-design.md) — implementation details
 - [ADR-001 meshmonk-modernization](./ADR-001-meshmonk-modernization.md) — parent strategic ADR; D1 (C++20), D5 (CMake + scikit-build-core) both relevant here
 - Beads: `meshmonk-modernization-44m`, `-9f5`, `-6a5`, `-bdt`
