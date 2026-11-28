@@ -21,6 +21,13 @@ void CorrespondenceFilter::set_floating_input(
 void CorrespondenceFilter::set_target_input(
     const FeatureMat *const inTargetFeatures,
     const VecDynFloat *const inTargetFlags) {
+  rebind_target_input(inTargetFeatures, inTargetFlags);
+  _neighbourFinder.rebuild_kdtree();
+}
+
+void CorrespondenceFilter::rebind_target_input(
+    const FeatureMat *const inTargetFeatures,
+    const VecDynFloat *const inTargetFlags) {
   // # Set input
   _inTargetFeatures = inTargetFeatures;
   _inTargetFlags = inTargetFlags;

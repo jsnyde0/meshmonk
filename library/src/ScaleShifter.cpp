@@ -178,6 +178,7 @@ void ScaleShifter::_interpolate_new_nodes() {
   // # Set up a k-nn finder
   NeighbourFinder<FeatureMat> neighbourFinder;
   neighbourFinder.set_source_points(&matchingNodesOldFeatures);
+  neighbourFinder.rebuild_kdtree();
   neighbourFinder.set_queried_points(&newNodesOldFeatures);
   const size_t k = kNumInterpolationNeighbours;
   neighbourFinder.set_parameters(k);

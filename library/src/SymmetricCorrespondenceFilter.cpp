@@ -15,7 +15,9 @@ void SymmetricCorrespondenceFilter::set_floating_input(
 
   // # Update the push and pull filters
   _pushFilter.set_floating_input(_inFloatingFeatures, _inFloatingFlags);
-  _pullFilter.set_target_input(_inFloatingFeatures, _inFloatingFlags);
+  // Pull source = floating mesh, which mutates between ICP iterations;
+  // update() rebuilds its tree, so only rebind here.
+  _pullFilter.rebind_target_input(_inFloatingFeatures, _inFloatingFlags);
 }
 
 void SymmetricCorrespondenceFilter::set_target_input(
@@ -29,6 +31,8 @@ void SymmetricCorrespondenceFilter::set_target_input(
   _numTargetElements = _inTargetFeatures->rows();
 
   // # Update the push and pull filters
+  // Push source = target mesh: static between set_target_input calls, so its
+  // tree is built here once and not rebuilt in update() (bead mm-1f8).
   _pushFilter.set_target_input(_inTargetFeatures, _inTargetFlags);
   _pullFilter.set_floating_input(_inTargetFeatures, _inTargetFlags);
 }
@@ -72,9 +76,13 @@ void SymmetricCorrespondenceFilter::update() {
 #endif
   // # Update the I/O for the push- and pull-filters
   _pushFilter.set_floating_input(_inFloatingFeatures, _inFloatingFlags);
-  _pushFilter.set_target_input(_inTargetFeatures, _inTargetFlags);
+  // Push tree (static target) was built in set_target_input(): rebind only.
+  _pushFilter.rebind_target_input(_inTargetFeatures, _inTargetFlags);
   _pullFilter.set_floating_input(_inTargetFeatures, _inTargetFlags);
-  _pullFilter.set_target_input(_inFloatingFeatures, _inFloatingFlags);
+  // Pull source is the floating mesh, mutated in place every ICP iteration:
+  // this is the one rebuild per iteration that must stay (bead mm-1f8).
+  _pullFilter.rebind_target_input(_inFloatingFeatures, _inFloatingFlags);
+  _pullFilter.rebuild_target_index();
 
   // # Set the output for the pull filter so that we can extract the pull flags
   // later.

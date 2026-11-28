@@ -57,6 +57,12 @@ public:
   void set_target_input(const FeatureMat *const inTargetFeatures,
                         const VecDynFloat *const inTargetFlags);
   SparseMat get_affinity() const { return _affinity; }
+  // Binds the target WITHOUT rebuilding the kd-tree (target data unchanged
+  // since the last set_target_input / rebuild_target_index).
+  void rebind_target_input(const FeatureMat *const inTargetFeatures,
+                           const VecDynFloat *const inTargetFlags);
+  // Rebuilds the kd-tree on the bound target; call after its data mutated.
+  void rebuild_target_index() { _neighbourFinder.rebuild_kdtree(); }
   void set_parameters(const size_t numNeighbours, const float flagThreshold);
   void set_affinity_normalization(const bool normalizeAffinity = true);
   void update();

@@ -66,9 +66,11 @@ void RigidRegistration::update() {
   // # Perform ICP
   for (size_t iteration = 0; iteration < _numIterations; iteration++) {
     // # Correspondences
+    // Target is static across iterations: its kd-tree was built by the
+    // set_target_input() above the loop (bead mm-1f8); only the floating
+    // mesh is re-bound here.
     correspondenceFilter->set_floating_input(_ioFloatingFeatures,
                                              _inFloatingFlags);
-    correspondenceFilter->set_target_input(_inTargetFeatures, _inTargetFlags);
     correspondenceFilter->update();
 
     // # Inlier Detection

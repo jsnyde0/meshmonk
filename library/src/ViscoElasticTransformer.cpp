@@ -60,6 +60,7 @@ void ViscoElasticTransformer::set_parameters(size_t numNeighbours, float sigma,
 void ViscoElasticTransformer::_update_neighbours() {
   Vec3Mat floatingPositions = _ioFloatingFeatures->leftCols(3);
   _neighbourFinder.set_source_points(&floatingPositions);
+  _neighbourFinder.rebuild_kdtree(); // source is a fresh copy every call
   _neighbourFinder.set_queried_points(&floatingPositions);
   _neighbourFinder.set_parameters(_numNeighbours);
   _neighbourFinder.update();

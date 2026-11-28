@@ -46,7 +46,13 @@ public:
   // NeighbourFinder();
   ~NeighbourFinder(); // destructor
 
+  // Binds the source matrix. Does NOT rebuild the kd-tree (bead mm-1f8,
+  // option A): call rebuild_kdtree() whenever the source DATA changed since
+  // the last build. A change of pointer or row count is detected and forces
+  // a rebuild on the next update(); an in-place data mutation behind the
+  // same pointer is the caller's responsibility.
   void set_source_points(const VecMatType *const inSourcePoints);
+  void rebuild_kdtree();
   void set_queried_points(const VecMatType *const inQueriedPoints);
   MatDynInt get_indices() const { return _outNeighbourIndices; }
   MatDynFloat get_distances() const { return _outNeighbourSquaredDistances; }
@@ -66,6 +72,8 @@ private:
 
   // # Internal Data structures
   nanoflann::KDTreeEigenMatrixAdaptor<VecMatType> *_kdTree = NULL;
+  // false until rebuild_kdtree(), and again after the source is rebound
+  bool _kdTreeValid = false;
 
   // # Warm-start cache across update() calls (ADR-007 D1)
   MatDynInt _cachedNeighbourIndices;
@@ -109,8 +117,9 @@ void NeighbourFinder<VecMatType>::set_source_points(
   // the cache to avoid dereferencing stale indices.
   const size_t newNumSourceElements =
       static_cast<size_t>(inSourcePoints->rows());
-  if (inSourcePoints != _cachedSourcePtr ||
-      newNumSourceElements != _cachedNumSourceElements) {
+  const bool sourceRebound = inSourcePoints != _cachedSourcePtr ||
+                             newNumSourceElements != _cachedNumSourceElements;
+  if (sourceRebound) {
     _cachedNeighbourIndices.resize(0, 0);
   }
   _cachedSourcePtr = inSourcePoints;
@@ -123,20 +132,26 @@ void NeighbourFinder<VecMatType>::set_source_points(
   _numDimensions = _inSourcePoints->cols();
   _numSourceElements = _inSourcePoints->rows();
 
-  // # Update internal data structures
-  // ## The kd-tree has to be rebuilt.
-  {
-#ifdef MESHMONK_PROFILING
-    auto _t_build = g_profiler.scoped("NeighbourFinder::build_kdtree");
-#endif
-    if (_kdTree != NULL) {
-      delete _kdTree;
-      _kdTree = NULL;
-    }
-    _kdTree = new nanoflann::KDTreeEigenMatrixAdaptor<VecMatType>(
-        *_inSourcePoints, _leafSize);
-    _kdTree->index->buildIndex();
+  // # A different source matrix invalidates the tree; same pointer + rows is
+  // # left to the caller (rebuild_kdtree()).
+  if (sourceRebound) {
+    _kdTreeValid = false;
   }
+}
+
+template <typename VecMatType>
+void NeighbourFinder<VecMatType>::rebuild_kdtree() {
+#ifdef MESHMONK_PROFILING
+  auto _t_build = g_profiler.scoped("NeighbourFinder::build_kdtree");
+#endif
+  if (_kdTree != NULL) {
+    delete _kdTree;
+    _kdTree = NULL;
+  }
+  _kdTree = new nanoflann::KDTreeEigenMatrixAdaptor<VecMatType>(
+      *_inSourcePoints, _leafSize);
+  _kdTree->index->buildIndex();
+  _kdTreeValid = true;
 }
 
 template <typename VecMatType>
@@ -178,6 +193,12 @@ template <typename VecMatType> void NeighbourFinder<VecMatType>::update() {
 #ifdef MESHMONK_PROFILING
   auto _t = g_profiler.scoped("NeighbourFinder::update");
 #endif
+
+  // # Safety net: never query a tree that was never built or whose source
+  // # matrix was rebound since the last build.
+  if (!_kdTreeValid) {
+    rebuild_kdtree();
+  }
 
   // # Warm-start cache (ADR-007): cache is usable iff it was written by
   // a prior update() with the same shape. Fresh-search path on mismatch.
