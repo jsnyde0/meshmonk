@@ -737,7 +737,7 @@
 <li>Not re-filed (in flight): mm-0bs (gtest harness), mm-1f8, mm-bv3, mm-yln, mm-2yw.1/.2/.3.</li>
 </ul>
 <h2 id="headline">Headline</h2>
-<p><strong>Local loops are green; CI is red end to end and has been since at least 2026-04-24.</strong> No PR-CI cell has reached <code>pytest</code> in that window, and the nightly benchmark gate has failed on 40 of 40 nights. The repo's working gate is the local command in <code>.claude/harness.md</code>, and that gate still passes.</p>
+<p><strong>Local loops are green; CI is red end to end and has been since at least 2026-04-24.</strong> No PR-CI cell has reached <code>pytest</code> in that window, and the nightly benchmark gate has failed on 40 of 40 nights. The repo's working gate is the local command in <code>.claude/verification.md</code>, and that gate still passes.</p>
 <h2 id="what-ran">What ran</h2>
 <table>
 <thead>
@@ -909,7 +909,7 @@
 </table>
 <h2 id="mechanism-notes-for-the-inventory-rewrite-mm-fr7">Mechanism notes (for the inventory rewrite, mm-fr7)</h2>
 <ul>
-<li><strong>Gate command</strong> (<code>.claude/harness.md</code>): <code>uv run pytest tests/ -q --ignore=tests/test_golden.py &amp;&amp; uv run pytest tests/test_golden.py -v -m "not advisory"</code>. Catches binding/API/CLI regressions plus numeric drift on the real face scan. Less useful for: perf, profiling-ON code, installed-wheel layout, unpinned-dependency drift (the lockfile masks it). The documented ~48s total held on an idle host; today it took ~4.5 min on a loaded one.</li>
+<li><strong>Gate command</strong> (<code>.claude/verification.md</code>): <code>uv run pytest tests/ -q --ignore=tests/test_golden.py &amp;&amp; uv run pytest tests/test_golden.py -v -m "not advisory"</code>. Catches binding/API/CLI regressions plus numeric drift on the real face scan. Less useful for: perf, profiling-ON code, installed-wheel layout, unpinned-dependency drift (the lockfile masks it). The documented ~48s total held on an idle host; today it took ~4.5 min on a loaded one.</li>
 <li><strong>Golden Tier 3</strong> is the only loop that compares real nonrigid/pyramid output numerically. Keep it in the dispatch gate. Tier 3.5 legacy-baseline stays advisory (cross-platform FP drift).</li>
 <li><strong>Stub check</strong>: CI-only (nanobind stubgen plus AST compare against tracked <code>meshmonk/_meshmonk_core.pyi</code>). It catches binding signature drift without a C++ test. Run it from outside the source tree.</li>
 <li><strong>Benchmarks</strong>: useful locally only as before/after on the same idle host (ADR-002 D4). The committed baseline is meaningless off its capture machine.</li>
@@ -1005,7 +1005,7 @@
 <td>mm-fr7</td>
 <td>3</td>
 <td>design-free</td>
-<td>Move <code>.claude/harness.md</code> to canonical <code>.claude/verification.md</code> with rungs + fit profiles</td>
+<td>Move <code>.claude/verification.md</code> to canonical <code>.claude/verification.md</code> with rungs + fit profiles</td>
 </tr>
 <tr>
 <td>mm-sao</td>
