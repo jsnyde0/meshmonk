@@ -54,6 +54,26 @@ registered = trimesh.Trimesh(
 registered.export("registered_rigid.obj")
 ```
 
+### Template and target differ in size
+
+If the template is a different size from the target (for example a generic
+template against a child's face scan), allow a uniform scale in the rigid step
+with `use_scaling=True`. The transform then has rotation, translation and one
+scale factor:
+
+```python
+result = meshmonk.rigid_register(
+    floating=floating,
+    target=target,
+    num_iterations=80,
+    use_scaling=True,
+)
+```
+
+Run this before nonrigid registration so the nonrigid step starts from a
+template of the right size. `nonrigid_register` and `pyramid_register` do it for
+you when passed `rigid_params={"use_scaling": True}`.
+
 ---
 
 ## 3. Pyramid (multi-resolution nonrigid) registration

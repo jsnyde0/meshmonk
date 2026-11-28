@@ -175,3 +175,49 @@ result = meshmonk.pyramid_register(
     num_iterations=100,
 )
 ```
+
+---
+
+## Coordinate units — keep meshes near millimetre scale
+
+**Gotcha:** The inlier detector clamps its distance scale (sigma) to `[0.1, 10]`
+in the mesh's own units. That range suits faces in millimetres. With much larger
+coordinates every point is judged an outlier, and nonrigid registration raises
+`MeshMonkError(InsufficientInliers)`. Very large coordinates also overflow float32
+inside the rigid step, which raises `MeshMonkError(DecompositionFailed)` (the old
+"eigenvector decomposer on Q failed" message).
+
+**How to avoid:** Rescale both meshes into millimetre-like units before
+registering, and scale the result back afterwards.
+
+---
+
+## Assessing registration quality
+
+MeshMonk has no single built-in accuracy score, and you rarely have landmarks. Two
+checks on the result work without landmarks:
+
+1. **Inlier weights.** `nonrigid_register` and `pyramid_register` return
+   `final_inlier_weights`: one value in `[0, 1]` per template vertex. A low mean, or
+   large regions near 0, mean the template found no matching surface there (holes,
+   hair, a bad starting pose).
+2. **Surface distance.** Measure how far each aligned template vertex lies from the
+   target. The nearest target vertex is a close upper bound on the distance to the
+   target surface when the target is dense. With scipy:
+
+```python
+import numpy as np
+from scipy.spatial import cKDTree
+
+distance, _ = cKDTree(target_vertices).query(result.aligned_vertices)
+weights = result.final_inlier_weights
+print("mean distance:", distance.mean())
+print("95th percentile:", np.percentile(distance, 95))
+print("mean distance over inliers:", np.average(distance, weights=weights))
+```
+
+For exact point-to-surface distance use
+`trimesh.proximity.closest_point(target_mesh, result.aligned_vertices)` (needs the
+`rtree` package). Distances are in the meshes' units (millimetres for typical face
+scans). Check the
+95th percentile as well as the mean: a good mean can hide one badly fitted region.
