@@ -151,6 +151,5 @@ observable form of "faster" at this granularity.
   assembly + sparse matrix construction in `_update_affinity` / `fuse_affinities`),
   which now dominates after NF dropped.
 - **Skip redundant tree rebuilds for push filter** (target is static
-  across ICP): separate optimization not covered here. `NeighbourFinder::set_source_points`
-  unconditionally rebuilds the kd-tree even when pointer + data are
-  identical. Bead-sized opportunity if re-examined.
+  across ICP): shipped separately as mm-1f8 (commit 8c1131b) — callers now
+  rebuild the kd-tree explicitly only when the source changed.
