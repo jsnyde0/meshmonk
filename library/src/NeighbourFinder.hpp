@@ -4,7 +4,12 @@
 #include "meshmonk/global.hpp"
 #include "meshmonk/profiling.hpp"
 #include <Eigen/Dense>
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
 #include <nanoflann.hpp>
+#include <numeric>
+#include <vector>
 
 typedef Eigen::Matrix<int, Eigen::Dynamic, Eigen::Dynamic>
     MatDynInt; // matrix MxN of type unsigned int
@@ -87,6 +92,16 @@ private:
   size_t _numQueriedElements = 0;
   size_t _numNeighbours = 3;
   size_t _leafSize = 15;
+
+  // # Query visiting order (bead mm-u0v). Queries are answered independently
+  // and written back at their own row, so any order gives identical output;
+  // a spatially coherent order keeps consecutive traversals on the same tree
+  // nodes. Computed once per bound query matrix (pointer + rows): an in-place
+  // data change only makes the order less coherent, never wrong.
+  std::vector<unsigned int> _queryOrder;
+  const VecMatType *_queryOrderPtr = NULL;
+  size_t _queryOrderRows = 0;
+  void _compute_query_order();
 };
 
 /*
@@ -197,6 +212,44 @@ void NeighbourFinder<VecMatType>::set_parameters(const size_t numNeighbours) {
   }
 }
 
+template <typename VecMatType>
+void NeighbourFinder<VecMatType>::_compute_query_order() {
+  // Morton (Z-order) code over the first three columns (positions), 10 bits
+  // per axis, stable-sorted so equal codes keep their natural order.
+  const size_t n = _numQueriedElements;
+  _queryOrderPtr = _inQueriedPoints;
+  _queryOrderRows = n;
+  _queryOrder.resize(n);
+  std::iota(_queryOrder.begin(), _queryOrder.end(), 0u);
+  if (n < 2 || _numDimensions < 3) {
+    return;
+  }
+  const VecMatType &q = *_inQueriedPoints;
+  float lo[3], scale[3];
+  for (size_t d = 0; d < 3; ++d) {
+    lo[d] = q.col(d).minCoeff();
+    const float range = q.col(d).maxCoeff() - lo[d];
+    scale[d] = (std::isfinite(range) && range > 0.0f) ? 1023.0f / range : 0.0f;
+  }
+  std::vector<uint32_t> codes(n);
+  for (size_t i = 0; i < n; ++i) {
+    uint32_t code = 0;
+    for (size_t d = 0; d < 3; ++d) {
+      const float t = (q(i, d) - lo[d]) * scale[d];
+      // NaN or out-of-range coordinates map to cell 0 / 1023.
+      const uint32_t cell =
+          t >= 1023.0f ? 1023u : (t > 0.0f ? static_cast<uint32_t>(t) : 0u);
+      for (uint32_t b = 0; b < 10; ++b) {
+        code |= ((cell >> b) & 1u) << (3u * b + static_cast<uint32_t>(d));
+      }
+    }
+    codes[i] = code;
+  }
+  std::stable_sort(
+      _queryOrder.begin(), _queryOrder.end(),
+      [&codes](unsigned int a, unsigned int b) { return codes[a] < codes[b]; });
+}
+
 template <typename VecMatType> void NeighbourFinder<VecMatType>::update() {
 #ifdef MESHMONK_PROFILING
   auto _t = g_profiler.scoped("NeighbourFinder::update");
@@ -222,19 +275,26 @@ template <typename VecMatType> void NeighbourFinder<VecMatType>::update() {
   // ADR-007 D2 — must match the eps passed to SearchParams below.
   const float searchEps = 0.0001f;
 
+  if (_inQueriedPoints != _queryOrderPtr ||
+      _numQueriedElements != _queryOrderRows) {
+    _compute_query_order();
+  }
+
   // # Query the kd-tree
-  // ## Loop over the queried features
+  // ## Loop over the queried features, in _queryOrder
   // ### Hoist buffers above loop (D2): first allocation happens here;
   // ### resize() inside the loop is a no-op after iteration 0.
   unsigned int i = 0;
   unsigned int j = 0;
+  size_t k = 0;
   std::vector<float> queriedFeature;
   std::vector<size_t> neighbourIndices;
   std::vector<float> neighbourSquaredDistances;
   nanoflann::KNNResultSet<float> knnResultSet(_numNeighbours);
 
   // ### Execute loop
-  for (; i < _numQueriedElements; ++i) {
+  for (; k < _numQueriedElements; ++k) {
+    i = _queryOrder[k];
     // resize() is a no-op after iteration 0 (vectors stay at target capacity)
     queriedFeature.resize(_numDimensions);
     neighbourIndices.resize(_numNeighbours);
