@@ -1,0 +1,69 @@
+cff-version: 1.2.0
+message: "If you use MeshMonk in your research, please cite the paper below."
+title: "MeshMonk"
+abstract: "C++20 library with Python bindings for rigid, non-rigid and pyramid 3D mesh registration."
+type: software
+version: 0.3.0
+license: Apache-2.0
+repository-code: "https://github.com/jsnyde0/meshmonk"
+authors:
+  - family-names: White
+    given-names: Julie D.
+    orcid: "https://orcid.org/0000-0002-2235-4817"
+  - family-names: Ortega-Castrillón
+    given-names: Alejandra
+  - family-names: Matthews
+    given-names: Harold
+  - family-names: Zaidi
+    given-names: Arslan A.
+  - family-names: Ekrami
+    given-names: Omid
+    orcid: "https://orcid.org/0000-0002-6135-8693"
+  - family-names: Snyders
+    given-names: Jonatan
+  - family-names: Fan
+    given-names: Yi
+  - family-names: Penington
+    given-names: Tony
+  - family-names: Van Dongen
+    given-names: Stefan
+  - family-names: Shriver
+    given-names: Mark D.
+  - family-names: Claes
+    given-names: Peter
+    orcid: "https://orcid.org/0000-0001-9489-9819"
+preferred-citation:
+  type: article
+  title: "MeshMonk: Open-source large-scale intensive 3D phenotyping"
+  journal: "Scientific Reports"
+  volume: 9
+  start: 6085
+  year: 2019
+  doi: "10.1038/s41598-019-42533-y"
+  url: "https://doi.org/10.1038/s41598-019-42533-y"
+  authors:
+    - family-names: White
+      given-names: Julie D.
+      orcid: "https://orcid.org/0000-0002-2235-4817"
+    - family-names: Ortega-Castrillón
+      given-names: Alejandra
+    - family-names: Matthews
+      given-names: Harold
+    - family-names: Zaidi
+      given-names: Arslan A.
+    - family-names: Ekrami
+      given-names: Omid
+      orcid: "https://orcid.org/0000-0002-6135-8693"
+    - family-names: Snyders
+      given-names: Jonatan
+    - family-names: Fan
+      given-names: Yi
+    - family-names: Penington
+      given-names: Tony
+    - family-names: Van Dongen
+      given-names: Stefan
+    - family-names: Shriver
+      given-names: Mark D.
+    - family-names: Claes
+      given-names: Peter
+      orcid: "https://orcid.org/0000-0001-9489-9819"

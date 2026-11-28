@@ -95,3 +95,23 @@ pytest tests/
 The MATLAB MEX interface has been removed in v0.1 as part of the Python-first rewrite (see [ADR-001 D3](docs/decisions/ADR-001-meshmonk-modernization.md)).
 
 For MATLAB support, use the KU Leuven MIRC fork: https://gitlab.kuleuven.be/mirc/meshmonk
+
+## Citing MeshMonk
+
+If you use MeshMonk in your research, please cite:
+
+> White, J. D., Ortega-Castrillón, A., Matthews, H., Zaidi, A. A., Ekrami, O., Snyders, J., Fan, Y., Penington, T., Van Dongen, S., Shriver, M. D., & Claes, P. (2019). MeshMonk: Open-source large-scale intensive 3D phenotyping. *Scientific Reports*, 9, 6085. https://doi.org/10.1038/s41598-019-42533-y
+
+```bibtex
+@article{white2019meshmonk,
+  title   = {MeshMonk: Open-source large-scale intensive 3D phenotyping},
+  author  = {White, Julie D. and Ortega-Castrill{\'o}n, Alejandra and Matthews, Harold and Zaidi, Arslan A. and Ekrami, Omid and Snyders, Jonatan and Fan, Yi and Penington, Tony and Van Dongen, Stefan and Shriver, Mark D. and Claes, Peter},
+  journal = {Scientific Reports},
+  volume  = {9},
+  pages   = {6085},
+  year    = {2019},
+  doi     = {10.1038/s41598-019-42533-y}
+}
+```
+
+Machine-readable metadata is in [`CITATION.cff`](CITATION.cff); GitHub shows it as "Cite this repository".
