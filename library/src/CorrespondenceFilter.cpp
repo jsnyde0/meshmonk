@@ -62,6 +62,9 @@ void CorrespondenceFilter::_update_affinity() {
   _inFloatingFeatures.
   */
 
+#ifdef MESHMONK_PROFILING
+  auto _t_aff = g_profiler.scoped("CorrespondenceFilter::_update_affinity");
+#endif
   // # Initialization
   // ## Initialize the sparse affinity matrix
   _affinity = SparseMat(_numFloatingElements, _numTargetElements);
@@ -81,6 +84,10 @@ void CorrespondenceFilter::_update_affinity() {
   // ## second set.
   size_t i = 0;
   size_t j = 0;
+{
+#ifdef MESHMONK_PROFILING
+  auto _t_loop = g_profiler.scoped("CorrespondenceFilter::affinity_triplet_loop");
+#endif
   Vec3Float floatingNormal = Vec3Float::Zero();
   Vec3Float targetNormal = Vec3Float::Zero();
   unsigned int counter = 0;
@@ -120,8 +127,14 @@ void CorrespondenceFilter::_update_affinity() {
       counter++;
     }
   }
+  } // end triplet-loop profiling scope
   // ## Construct the sparse matrix with the computed element list
-  _affinity.setFromTriplets(affinityElements.begin(), affinityElements.end());
+  {
+#ifdef MESHMONK_PROFILING
+    auto _t_sft = g_profiler.scoped("CorrespondenceFilter::setFromTriplets");
+#endif
+    _affinity.setFromTriplets(affinityElements.begin(), affinityElements.end());
+  }
 
   // # Normalize the rows of the affinity matrix
   if (_normalizeAffinity) {
@@ -143,6 +156,9 @@ void CorrespondenceFilter::update() {
   _update_affinity();
 
   if (_ioCorrespondingFeatures != NULL) {
+#ifdef MESHMONK_PROFILING
+    auto _t_corr = g_profiler.scoped("CorrespondenceFilter::affinity_to_correspondences");
+#endif
     // # Use the affinity weights to determine corresponding features and flags.
     if (_normalizeAffinity) {
       BaseCorrespondenceFilter::_affinity_to_correspondences();

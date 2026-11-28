@@ -52,21 +52,44 @@ void SymmetricCorrespondenceFilter::set_parameters(
 void SymmetricCorrespondenceFilter::_update_push_and_pull() {
 
   // # Compute the push and pull affinity
-  _pushFilter.update();
-  _pullFilter.update();
+  {
+#ifdef MESHMONK_PROFILING
+    auto _t_push = g_profiler.scoped("SymCorr::push_filter_update");
+#endif
+    _pushFilter.update();
+  }
+  {
+#ifdef MESHMONK_PROFILING
+    auto _t_pull = g_profiler.scoped("SymCorr::pull_filter_update");
+#endif
+    _pullFilter.update();
+  }
   // # Get the affinities
-  _affinity = _pushFilter.get_affinity();
-  SparseMat pullAffinity = _pullFilter.get_affinity();
+  SparseMat pullAffinity;
+  {
+#ifdef MESHMONK_PROFILING
+    auto _t_get = g_profiler.scoped("SymCorr::get_affinity_copies");
+#endif
+    _affinity = _pushFilter.get_affinity();
+    pullAffinity = _pullFilter.get_affinity();
+  }
 
   // # Normalize the affinities before fusing them?
   if (_equalizePushPull) {
+#ifdef MESHMONK_PROFILING
+    auto _t_norm = g_profiler.scoped("SymCorr::normalize_equalize");
+#endif
     normalize_sparse_matrix(_affinity);
     normalize_sparse_matrix(pullAffinity);
   }
 
   // # Fuse the affinities
-  fuse_affinities(_affinity,
-                  pullAffinity); // helper function to combine affinity matrices
+  {
+#ifdef MESHMONK_PROFILING
+    auto _t_fuse = g_profiler.scoped("SymCorr::fuse_affinities");
+#endif
+    fuse_affinities(_affinity, pullAffinity); // helper to combine affinity matrices
+  }
 
 } // end _update_push_and_pull()
 
@@ -82,7 +105,12 @@ void SymmetricCorrespondenceFilter::update() {
   // Pull source is the floating mesh, mutated in place every ICP iteration:
   // this is the one rebuild per iteration that must stay (bead mm-1f8).
   _pullFilter.rebind_target_input(_inFloatingFeatures, _inFloatingFlags);
-  _pullFilter.rebuild_target_index();
+  {
+#ifdef MESHMONK_PROFILING
+    auto _t_rb = g_profiler.scoped("SymCorr::pull_rebuild_kdtree");
+#endif
+    _pullFilter.rebuild_target_index();
+  }
 
   // # Set the output for the pull filter so that we can extract the pull flags
   // later.
@@ -97,10 +125,20 @@ void SymmetricCorrespondenceFilter::update() {
 
   // # The pull flags are updated. We now compute the corresponding pull flags.
   VecDynFloat correspondingPullFlags = VecDynFloat::Ones(_numFloatingElements);
-  correspondingPullFlags = _affinity * pullFlags;
+  {
+#ifdef MESHMONK_PROFILING
+    auto _t_spmv = g_profiler.scoped("SymCorr::pull_flags_spmv");
+#endif
+    correspondingPullFlags = _affinity * pullFlags;
+  }
 
   // # Use the affinity weights to determine corresponding features and flags.
-  BaseCorrespondenceFilter::_affinity_to_correspondences();
+  {
+#ifdef MESHMONK_PROFILING
+    auto _t_a2c = g_profiler.scoped("SymCorr::affinity_to_correspondences");
+#endif
+    BaseCorrespondenceFilter::_affinity_to_correspondences();
+  }
 
   // # Merge the just computed corresponding flags with the corresponding pull
   // flags.
