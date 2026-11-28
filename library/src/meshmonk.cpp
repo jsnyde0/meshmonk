@@ -39,6 +39,30 @@ namespace meshmonk {
 
 namespace {
 
+// True when every face index lies in [0, num_vertices). An empty face matrix
+// is trivially in range. Out-of-range or negative indices would otherwise be
+// dereferenced unchecked by the normal, smoothing and downsampling code.
+bool faces_in_range(const Eigen::Ref<const FacesMat> &faces,
+                    Eigen::Index num_vertices) {
+  if (faces.size() == 0)
+    return true;
+  return faces.minCoeff() >= 0 && faces.maxCoeff() < num_vertices;
+}
+
+// Throwing guard for the primitive functions (no tl::expected channel).
+void require_valid_faces(const Eigen::Ref<const FacesMat> &faces,
+                         Eigen::Index num_vertices, const char *name) {
+  if (faces.size() != 0 && faces.cols() != 3)
+    throw MeshMonkError(RegistrationError::DegenerateInput,
+                        std::string("DegenerateInput: ") + name +
+                            " must be (M, 3)");
+  if (!faces_in_range(faces, num_vertices))
+    throw MeshMonkError(RegistrationError::DegenerateInput,
+                        std::string("DegenerateInput: ") + name +
+                            " contains an index outside [0, " +
+                            std::to_string(num_vertices) + ")");
+}
+
 // Shared DegenerateInput prefix: empty inputs, size/shape mismatch, all-zero
 // flags, zero-range bounding box. Returns true if the inputs are degenerate.
 bool has_degenerate_input(const Eigen::Ref<const FeatureMat> &floating_features,
@@ -56,6 +80,9 @@ bool has_degenerate_input(const Eigen::Ref<const FeatureMat> &floating_features,
   if (floating_faces.cols() != 3 || target_faces.cols() != 3)
     return true;
   if (floating_faces.rows() == 0 || target_faces.rows() == 0)
+    return true;
+  if (!faces_in_range(floating_faces, floating_features.rows()) ||
+      !faces_in_range(target_faces, target_features.rows()))
     return true;
   if (floating_flags.maxCoeff() == 0.0f)
     return true;
@@ -464,6 +491,8 @@ FeatureMat compute_nonrigid_transform(
     Eigen::Ref<const VecDynFloat> floating_flags,
     Eigen::Ref<const VecDynFloat> weights, int num_smoothing_neighbours,
     float sigma, int num_viscous_iterations, int num_elastic_iterations) {
+  require_valid_faces(floating_faces, floating_features.rows(),
+                      "floating_faces");
   FeatureMat floating_copy = floating_features;
   FeatureMat corr_features_copy = corresponding_features;
   FacesMat faces_copy = floating_faces;
@@ -486,6 +515,7 @@ std::tuple<FeatureMat, FacesMat, VecDynFloat, Eigen::VectorXi>
 downsample_mesh(Eigen::Ref<const FeatureMat> features,
                 Eigen::Ref<const FacesMat> faces,
                 Eigen::Ref<const VecDynFloat> flags, float downsample_ratio) {
+  require_valid_faces(faces, features.rows(), "faces");
   FeatureMat features_copy = features;
   FacesMat faces_copy = faces;
   VecDynFloat flags_copy = flags;
@@ -554,6 +584,7 @@ FeatureMat scale_shift_mesh(Eigen::Ref<const FeatureMat> previous_features,
 
 Vec3Mat compute_normals(Eigen::Ref<const Vec3Mat> positions,
                         Eigen::Ref<const FacesMat> faces) {
+  require_valid_faces(faces, positions.rows(), "faces");
   Vec3Mat positions_copy = positions;
   FacesMat faces_copy = faces;
   Vec3Mat normals(positions_copy.rows(), 3);

@@ -32,6 +32,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Face arrays whose indices are negative or `>=` the vertex count now raise
+  `MeshMonkError(DegenerateInput)` naming the bad array, instead of reaching
+  unchecked C++ indexing. This also fixes a segfault when registering 0-row
+  features with non-empty faces. Covers the three `*_register` functions,
+  `features_from_vertices`, and the `compute_normals`, `downsample_mesh` and
+  `compute_nonrigid_transform` primitives (mm-jsp, mm-svi).
 - `meshmonk demo --download` fetched nothing: the demo meshes were never
   attached to GitHub Releases. Each release now carries `Template.obj` and
   `demoFace.obj`, and their SHA-256 digests are pinned so a download is

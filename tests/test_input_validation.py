@@ -503,3 +503,62 @@ class TestDtypeCoercion:
 
         # Output is always float32 regardless of input dtype
         assert result.aligned_features.dtype == np.float32
+
+
+class TestFaceIndexRange:
+    """Out-of-range or negative face indices raise MeshMonkError(DegenerateInput) (mm-jsp, mm-svi)."""
+
+    @pytest.mark.parametrize("bad", [-1, 10, 1000])
+    @pytest.mark.parametrize("which", ["floating_faces", "target_faces"])
+    @pytest.mark.parametrize(
+        "register",
+        [
+            meshmonk.rigid_register,
+            meshmonk.nonrigid_register,
+            meshmonk.pyramid_register,
+        ],
+    )
+    def test_register_names_bad_face_array(self, register, which, bad):
+        feat, faces, flags = _make_features()
+        bad_faces = faces.copy()
+        bad_faces[0, 2] = bad
+        kwargs = dict(
+            floating_features=feat,
+            target_features=feat,
+            floating_faces=faces,
+            target_faces=faces,
+            floating_flags=flags,
+            target_flags=flags,
+        )
+        kwargs[which] = bad_faces
+        with pytest.raises(meshmonk.MeshMonkError, match=which) as exc:
+            register(**kwargs)
+        assert exc.value.code == meshmonk.RegistrationError.DegenerateInput
+
+    def test_zero_row_features_with_faces_raises(self):
+        feat, faces, flags = _make_features()
+        with pytest.raises(meshmonk.MeshMonkError, match="floating_faces"):
+            meshmonk.rigid_register(
+                floating_features=np.zeros((0, 6), dtype=np.float32),
+                target_features=feat,
+                floating_faces=faces,
+                target_faces=faces,
+                floating_flags=np.zeros(0, dtype=np.float32),
+                target_flags=flags,
+            )
+
+    def test_primitives_reject_bad_faces(self):
+        """The C++ guard covers primitives called without the Python wrapper."""
+        feat, faces, flags = _make_features()
+        bad = np.array([[0, 1, 99]], dtype=np.int32)
+        calls = [
+            lambda: meshmonk.compute_normals(feat[:, :3].copy(), bad),
+            lambda: meshmonk.features_from_vertices(feat[:, :3], bad),
+            lambda: meshmonk.downsample_mesh(feat, bad, flags, downsample_ratio=0.5),
+            lambda: meshmonk.compute_nonrigid_transform(
+                feat, feat, bad, flags, np.ones(len(feat), dtype=np.float32)
+            ),
+        ]
+        for call in calls:
+            with pytest.raises(meshmonk.MeshMonkError, match="DegenerateInput"):
+                call()

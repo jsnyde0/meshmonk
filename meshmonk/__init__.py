@@ -238,6 +238,7 @@ def features_from_vertices(V: np.ndarray, F: np.ndarray) -> np.ndarray:
     """
     V = np.asarray(V, dtype=np.float32)
     F = np.asarray(F, dtype=np.int32)
+    _check_faces(F, V.shape[0], "F")
     normals = np.asarray(compute_normals(V, F), dtype=np.float32)
     return _pack_features(V, normals)
 
@@ -245,6 +246,22 @@ def features_from_vertices(V: np.ndarray, F: np.ndarray) -> np.ndarray:
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
+
+
+def _check_faces(faces: np.ndarray, num_vertices: int, name: str) -> None:
+    """Raise MeshMonkError(DegenerateInput) unless *faces* is (M, 3) with indices in [0, num_vertices)."""
+    problem = None
+    if faces.ndim != 2 or (faces.size and faces.shape[1] != 3):
+        problem = f"must be (M, 3), got shape {faces.shape}"
+    elif faces.size and (faces.min() < 0 or faces.max() >= num_vertices):
+        problem = (
+            f"contains an index outside [0, {num_vertices}) "
+            f"(min {faces.min()}, max {faces.max()})"
+        )
+    if problem is not None:
+        err = MeshMonkError(f"DegenerateInput: {name} {problem}")
+        err._code = RegistrationError.DegenerateInput.value  # pyright: ignore[reportAttributeAccessIssue]
+        raise err
 
 
 def _load_trimesh(path):
@@ -290,6 +307,7 @@ def _mesh_to_arrays(mesh_or_path, normals_override=None, force_recompute=False):
     V = np.asarray(mesh.vertices, dtype=np.float32)
     # trimesh returns int64 faces — silently cast to int32 at Python boundary
     F = np.asarray(mesh.faces, dtype=np.int32)
+    _check_faces(F, V.shape[0], "mesh.faces")
     flags = np.ones(V.shape[0], dtype=np.float32)
     _user_flags = getattr(mesh, "flags", None)
     if _user_flags is not None:
@@ -515,6 +533,10 @@ def _prepare_arrays(
         faces_target = np.asarray(target_faces, dtype=np.int32)
         n_float = feat_float.shape[0]
         n_target = feat_target.shape[0]
+        # Validate before the normal recompute below: faces indexing vertices
+        # that do not exist would be dereferenced unchecked in C++.
+        _check_faces(faces_float, n_float, "floating_faces")
+        _check_faces(faces_target, n_target, "target_faces")
         flags_float = (
             np.asarray(floating_flags, dtype=np.float32)
             if floating_flags is not None

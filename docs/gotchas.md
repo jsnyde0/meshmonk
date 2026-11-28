@@ -34,7 +34,9 @@ All result fields (`aligned_features`, `aligned_vertices`, `displacement_field`,
 
 **Gotcha:** The C++ core requires face arrays to be `(M, 3)` signed int32 — exactly
 3 columns (triangles). Quad meshes and polygon soups are not supported. Passing a
-face array with 4 or more columns raises a `DegenerateInput` error.
+face array with 4 or more columns raises a `DegenerateInput` error. Every face index
+must lie in `[0, num_vertices)`; a negative or too-large index raises
+`MeshMonkError(DegenerateInput)` naming the offending array.
 
 **Why it matters:** Some mesh loaders produce quad meshes (e.g., from CAD software
 or subdivision surfaces). `trimesh.load` triangulates automatically for most formats,

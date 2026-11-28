@@ -108,8 +108,6 @@ def test_malformed_features_raise_not_crash(n_rows, n_cols, bad):
         feat[0, 0] = bad
     elif bad is not None or (n_cols == 6 and n_rows > 0):
         return  # nothing malformed injected / shape is valid
-    # Empty meshes need empty faces: 0 rows + non-empty faces segfaults today
-    # (see test_zero_row_features_with_faces_known_gap).
     faces = _CUBE_F if n_rows else np.zeros((0, 3), dtype="int32")
     flags = np.ones(n_rows, dtype="float32")
     with pytest.raises(_REJECTED):
@@ -122,9 +120,8 @@ def test_mismatched_flags_raise_not_crash(flag_len):
         _register(_CUBE_FEAT, _CUBE_FEAT, flags=np.ones(flag_len, dtype="float32"))
 
 
-# Known library gaps surfaced by this file (library/src is out of scope here).
-@pytest.mark.xfail(run=False, reason="segfault: _compute_normals on 0-row features")
-def test_zero_row_features_with_faces_known_gap():
+# Regression guards for gaps this file surfaced (mm-jsp, mm-svi).
+def test_zero_row_features_with_faces_raise_not_crash():
     with pytest.raises(_REJECTED):
         _register(
             np.zeros((0, 6), dtype="float32"),
@@ -133,13 +130,13 @@ def test_zero_row_features_with_faces_known_gap():
         )
 
 
-@pytest.mark.xfail(reason="out-of-range / negative face indices are not rejected")
 @given(bad_face=st.one_of(st.integers(-5, -1), st.integers(8, 40)))
-def test_out_of_range_face_index_known_gap(bad_face):
+def test_out_of_range_face_index_raises(bad_face):
     faces = _CUBE_F.copy()
     faces[0, 0] = bad_face
-    with pytest.raises(_REJECTED):
+    with pytest.raises(meshmonk.MeshMonkError, match="floating_faces") as exc:
         _register(_CUBE_FEAT, _CUBE_FEAT, faces=faces)
+    assert exc.value.code == meshmonk.RegistrationError.DegenerateInput
 
 
 # --- (3) downsample ----------------------------------------------------------
