@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -262,6 +262,25 @@
     
   
   CLI Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../gotchas/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Gotchas
 
       </a>
     </li>
@@ -596,6 +615,39 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked Example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#return-value-pyramidregresult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Return Value — PyramidRegResult
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-pitfalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Pitfalls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#meshmonk.pyramid_register" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -740,6 +792,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../gotchas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gotchas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../decisions/ADR-001-meshmonk-modernization/" class="md-nav__link">
         
   
@@ -781,6 +860,85 @@
 
 
 <h1 id="pyramid-registration">Pyramid Registration</h1>
+<p>Pyramid (multi-resolution nonrigid) registration runs the nonrigid viscoelastic solver
+at successively finer mesh resolutions, from a coarse downsampled level down to the full
+mesh. This coarse-to-fine strategy avoids local minima and handles larger initial
+misalignments than flat nonrigid registration. It is the recommended method for
+production use with facial or anatomical surface data.</p>
+<p>Use <code>nonrigid_register</code> instead when you need finer control over the smoothing schedule
+or when the meshes are already closely aligned and a single-resolution solve is sufficient.</p>
+<hr />
+<h2 id="worked-example">Worked Example</h2>
+<pre><code class="language-python">import meshmonk
+
+result = meshmonk.pyramid_register(
+    floating=&quot;Template.obj&quot;,
+    target=&quot;demoFace.obj&quot;,
+    rigid_params={},           # run rigid pre-alignment with defaults
+    num_iterations=90,
+    num_pyramid_layers=3,
+)
+
+# Inspect the result
+print(result.aligned_vertices.shape)       # (N, 3) float32 — final deformed positions
+print(result.displacement_field.shape)     # (N, 3) float32 — total per-vertex displacement
+print(result.final_inlier_weights.shape)   # (N,)   float32 — quality at convergence
+print(result.per_layer_iterations)         # list[int] — iterations run at each layer
+
+# Save the registered mesh
+import trimesh, numpy as np
+floating = trimesh.load(&quot;Template.obj&quot;)
+registered = trimesh.Trimesh(
+    vertices=np.asarray(result.aligned_vertices, dtype=np.float64),
+    faces=floating.faces,
+    process=False,
+)
+registered.export(&quot;Template_pyramid.obj&quot;)
+</code></pre>
+<hr />
+<h2 id="return-value-pyramidregresult">Return Value — <code>PyramidRegResult</code></h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Shape / Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aligned_features</code></td>
+<td><code>(N, 6)</code> float32</td>
+<td>Deformed floating-mesh feature matrix at full resolution. Columns 0–2 are positions, columns 3–5 are normals.</td>
+</tr>
+<tr>
+<td><code>aligned_vertices</code></td>
+<td><code>(N, 3)</code> float32</td>
+<td>Shorthand property — <code>aligned_features[:, :3]</code>.</td>
+</tr>
+<tr>
+<td><code>displacement_field</code></td>
+<td><code>(N, 3)</code> float32</td>
+<td>Total per-vertex displacement accumulated across all pyramid layers. Add to original floating vertices to recover aligned positions.</td>
+</tr>
+<tr>
+<td><code>final_inlier_weights</code></td>
+<td><code>(N,)</code> float32</td>
+<td>Per-vertex inlier weights at the final (finest) pyramid layer. Values near 1.0 indicate reliable correspondences.</td>
+</tr>
+<tr>
+<td><code>per_layer_iterations</code></td>
+<td><code>list[int]</code></td>
+<td>Number of nonrigid iterations performed at each pyramid layer, from coarsest to finest. Length equals <code>num_pyramid_layers</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="common-pitfalls">Common Pitfalls</h2>
+<p>See <a href="../../gotchas/">Gotchas</a> for issues that affect all registration methods, including
+float32 requirements, face dtype, and the MATLAB-convention defaults that <code>pyramid_register</code>
+applies automatically (flag threshold and viscous/elastic start iterations).</p>
+<hr />
 
 
 <div class="doc doc-object doc-function">
@@ -795,12 +953,13 @@
     <div class="doc doc-contents first">
 
         <p>Run pyramid (multi-resolution) nonrigid mesh registration.</p>
-<p>Accepts the same two call patterns as rigid_register().</p>
+<p>Accepts the same two call patterns and **kwargs as rigid_register; see
+that docstring for the full parameter table.</p>
 <p>Special behaviour: viscous/elastic start iterations are auto-set to
 num_iterations when not explicitly passed (matching MATLAB convention).</p>
 <h4 id="meshmonk.pyramid_register--parameters">Parameters</h4>
-<p>rigid_params:
-    Optional dict of kwargs passed to rigid_register() for rigid pre-alignment.
+<p>rigid_params : RigidKwargs | None
+    Optional RigidKwargs dict passed to rigid_register() for rigid pre-alignment.
     Pass <code>{}</code> to run rigid pre-alignment with defaults, or a dict with overrides
     such as <code>{'num_iterations': 40}</code>.  <code>None</code> (default) skips pre-alignment.</p>
 <h4 id="meshmonk.pyramid_register--returns">Returns</h4>
@@ -859,10 +1018,10 @@ num_iterations when not explicitly passed (matching MATLAB convention).</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

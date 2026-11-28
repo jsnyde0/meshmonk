@@ -1,0 +1,1008 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://jsnyde0.github.io/meshmonk/decisions/ADR-005-neighbourfinder-openmp/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>ADR-005: NeighbourFinder OpenMP Parallelization - MeshMonk</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adr-005-neighbourfinder-openmp-parallelization" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="MeshMonk" class="md-header__button md-logo" aria-label="MeshMonk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MeshMonk
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ADR-005: NeighbourFinder OpenMP Parallelization
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jsnyde0/meshmonk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jsnyde0/meshmonk
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../quickstart/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Quickstart
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../cli/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  CLI Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../gotchas/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Gotchas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../ADR-001-meshmonk-modernization/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Decisions
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="MeshMonk" class="md-nav__button md-logo" aria-label="MeshMonk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MeshMonk
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jsnyde0/meshmonk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jsnyde0/meshmonk
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/rigid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rigid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/nonrigid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nonrigid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pyramid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pyramid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gotchas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gotchas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ADR-001-meshmonk-modernization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="adr-005-neighbourfinder-openmp-parallelization">ADR-005: NeighbourFinder OpenMP Parallelization</h1>
+<p><strong>Status:</strong> Superseded — not implemented
+<strong>Date:</strong> 2026-04-23
+<strong>Design:</strong> <a href="https://github.com/jsnyde0/meshmonk/blob/main/history/2026-04-23-neighbourfinder-openmp-design.md">NeighbourFinder OpenMP design doc</a>
+<strong>Parent:</strong> <a href="../ADR-001-meshmonk-modernization/">ADR-001 meshmonk-modernization</a>
+<strong>Evidence:</strong> <a href="../../perf/hotspot-profile-20260423-0e3072f/">Hotspot profile 20260423</a></p>
+<h2 id="outcome">Outcome</h2>
+<p><strong>This ADR was not implemented.</strong> After the design was written, a prior attempt
+(bead <code>9f5</code>) was found that added the identical <code>#pragma omp parallel for</code> to
+the same loop and measured a regression (0.93–0.99×) on the 7K benchmark
+harness. The design didn't account for this.</p>
+<p>The Amdahl ceiling is also lower than the design implied: the three correspondence
+labels are a composition stack, not additive — the parallelizable leaf is ~15%
+of runtime, giving a realistic ceiling of ~1.17× at 100K. The project then
+shifted focus to higher-ROI algorithmic approaches (see ADR-006 and its
+successors): line-of-sight profiling at 100K, neighbour caching across ICP
+iterations, and batched SIMD queries.</p>
+<p><strong>Prior art:</strong> bead <code>9f5</code> — closed 2026-04-22 below ≥5% gate (was ≥2× per
+ADR-002 D6 at the time). Revisit OpenMP only if production workload shifts
+solidly to 100K+ meshes AND algorithmic wins are exhausted.</p>
+<hr />
+<h2 id="context">Context</h2>
+<p>The hotspot profile (748 profiling bead) identified the correspondence pipeline
+as the dominant cost: <code>SymmetricCorrespondenceFilter</code> (22%), <code>CorrespondenceFilter</code>
+(16%), and <code>NeighbourFinder</code> (15%) together account for ~53% of nonrigid
+wall-time at 100K vertices with super-linear scaling (k≈1.23–1.26). These three
+labels are a composition stack — <code>NeighbourFinder</code> is the leaf; parallelizing it
+fixes all three simultaneously.</p>
+<p>The immediate cause is a sequential for-loop over <code>_numQueriedElements</code> vertices
+in <code>NeighbourFinder::update()</code>, each performing an independent k-NN query
+against a shared read-only KD-tree.</p>
+<h2 id="decisions">Decisions</h2>
+<h3 id="d1-parallelize-at-neighbourfinder-not-at-correspondencefilter-or-symmetriccorrespondencefilter-level">D1: Parallelize at NeighbourFinder, not at CorrespondenceFilter or SymmetricCorrespondenceFilter level</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p>The <code>#pragma omp parallel for</code> goes on the inner query loop in <code>NeighbourFinder::update()</code>,
+not on the push/pull update calls in <code>SymmetricCorrespondenceFilter</code>.</p>
+<p><strong>Rationale:</strong> A single change at <code>NeighbourFinder</code> propagates through the full
+stack: <code>CorrespondenceFilter</code> (which holds one <code>NeighbourFinder</code>) and
+<code>SymmetricCorrespondenceFilter</code> (which wraps two <code>CorrespondenceFilter</code>s) both
+benefit automatically. Parallelizing at <code>SymmetricCorrespondenceFilter</code> level
+(running push and pull as concurrent tasks) would require OpenMP tasks or
+sections, only halves the symmetric cost, and does not help the
+<code>CorrespondenceFilter</code> non-symmetric path. The inner-loop site is embarrassingly
+parallel; the task-level site is not.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NeighbourFinder inner loop (chosen)</strong></td>
+<td>Single change site, fixes all three labels, embarrassingly parallel</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SymmetricCorrespondenceFilter push+pull as tasks</td>
+<td>No change to NeighbourFinder</td>
+<td>Only 2× on symmetric path; doesn't help CorrespondenceFilter; more complex (task synchronization)</td>
+</tr>
+<tr>
+<td>Affinity construction loop</td>
+<td>Also parallelizable</td>
+<td>~10% of correspondence cost — not the bottleneck</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong> If the profiling characterization turns out to be
+wrong — e.g., affinity construction dominates at a scale tier not yet measured —
+adding parallelization there too would be warranted.</p>
+<hr />
+<h3 id="d2-thread-local-buffers-via-in-loop-declaration-not-thread_local-or-pre-allocated-pools">D2: Thread-local buffers via in-loop declaration (not <code>thread_local</code> or pre-allocated pools)</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p>The local buffers (<code>queriedFeature</code>, <code>neighbourIndices</code>, <code>neighbourSquaredDistances</code>,
+<code>knnResultSet</code>) are moved from before the loop to inside the loop body. Each
+OpenMP thread allocates them on its stack per iteration.</p>
+<p><strong>Rationale:</strong> In-loop declaration is the minimal correct change: it makes the
+buffers automatically per-thread without any machinery. The allocation cost
+(small <code>std::vector</code> per iteration) is negligible relative to the k-NN query
+time (ms range at 10K+). <code>thread_local</code> would give persistent storage across
+calls but <code>KNNResultSet</code> is stateful per-query (requires <code>init()</code> before each
+use), so persistent storage would need explicit reinitialization anyway — no win.
+Pre-allocated pools add complexity with no measurable benefit.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>In-loop declaration (chosen)</strong></td>
+<td>Minimal change, zero machinery, correct by construction</td>
+<td>Per-iteration allocation (negligible at ms-scale per-call)</td>
+</tr>
+<tr>
+<td><code>thread_local</code> static buffers</td>
+<td>Avoids per-iteration allocation</td>
+<td><code>KNNResultSet</code> must be reinit'd each query anyway; adds lifecycle complexity</td>
+</tr>
+<tr>
+<td>Pre-allocated per-thread pools</td>
+<td>No allocation in hot path</td>
+<td>Significant added machinery; premature optimization</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong> Profiling showing that vector allocation overhead
+is measurable (would appear as significant overhead at 1K tier where per-call
+time is ~0.2ms). If so, switch to <code>thread_local</code> with explicit <code>resize</code> +
+<code>init</code>.</p>
+<hr />
+<h3 id="d3-schedulestatic-for-the-parallel-for">D3: <code>schedule(static)</code> for the parallel for</h3>
+<p><strong>Firmness: FLEXIBLE</strong></p>
+<p>The OpenMP schedule is <code>static</code> (default chunk: n_vertices / n_threads).</p>
+<p><strong>Rationale:</strong> Meshes in the production workload have roughly uniform vertex
+density, so k-NN query cost per vertex is approximately constant. Static
+scheduling has lower overhead than <code>dynamic</code> (no runtime work-stealing) and
+achieves near-equal load balance for uniform work. <code>dynamic</code> adds per-chunk
+queue overhead, which matters when per-iteration cost is small (1K tier,
+~0.12µs/query).</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>schedule(static)</code> (chosen)</strong></td>
+<td>Zero runtime overhead, near-equal balance for uniform meshes</td>
+<td>Sub-optimal if vertex density is highly non-uniform</td>
+</tr>
+<tr>
+<td><code>schedule(dynamic, 64)</code></td>
+<td>Better load balance for non-uniform meshes</td>
+<td>Per-chunk queue overhead; measurable at 1K tier</td>
+</tr>
+<tr>
+<td><code>schedule(guided)</code></td>
+<td>Adaptive chunk size</td>
+<td>More complex, rarely better than static for k-NN</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong> A use case with high local-density variation (e.g.
+a mesh with clustered high-resolution regions). Switch to <code>schedule(dynamic, 64)</code>
+and verify with the profiling driver.</p>
+<hr />
+<h3 id="d4-guarded-find_packageopenmp-silent-no-op-when-absent">D4: Guarded <code>find_package(OpenMP)</code> — silent no-op when absent</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p><code>library/CMakeLists.txt</code> adds:</p>
+<pre><code class="language-cmake">find_package(OpenMP)
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(meshmonk_lib PUBLIC OpenMP::OpenMP_CXX)
+endif()
+</code></pre>
+<p>When OpenMP is not found (e.g. macOS Apple Clang without libomp), the build
+succeeds and <code>NeighbourFinder::update()</code> runs serially — the <code>#pragma omp</code>
+directive is silently ignored by compilers that don't recognize it (C++ compilers
+treat unknown pragmas as warnings, not errors).</p>
+<p><strong>Rationale:</strong> OpenMP is not available by default on macOS Apple Clang. An
+unconditional <code>find_package(OpenMP REQUIRED)</code> would break developer builds on
+macOS out of the box. The guard keeps the library buildable everywhere; CI on
+Linux (GCC) links OpenMP and measures the speedup; macOS developers install
+libomp via Homebrew when they want parallel performance.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Guarded find_package (chosen)</strong></td>
+<td>Builds everywhere, parallel on GCC/Linux out of the box</td>
+<td>Serial on macOS without libomp</td>
+</tr>
+<tr>
+<td><code>find_package(OpenMP REQUIRED)</code></td>
+<td>Guarantees parallel build</td>
+<td>Breaks macOS Apple Clang builds by default</td>
+</tr>
+<tr>
+<td><code>MESHMONK_OPENMP</code> build option</td>
+<td>Explicit opt-in</td>
+<td>Parallel should be the default when available; opt-in creates a permanently-serial default</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong> Requiring parallel builds on macOS as a CI
+target — at that point the Homebrew libomp path should be documented and added
+to the macOS CI workflow.</p>
+<hr />
+<h3 id="d5-kd-tree-build-remains-serial">D5: KD-tree build remains serial</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p><code>set_source_points()</code> (which calls <code>buildIndex()</code>) is not parallelized. It is
+called once per ICP iteration before the query loop and is not in the measured
+hotspot.</p>
+<p><strong>Rationale:</strong> The profiling data shows no measurable cost for tree construction
+— it does not appear as a significant label. Parallelizing it would require
+either a parallel KD-tree library or splitting the point set across threads, both
+of which are significant complexity increases with zero demonstrated ROI.</p>
+<p><strong>What would invalidate this:</strong> Tree build time becoming visible in the hotspot
+profile at a new scale tier (e.g. 500K+ vertices). At that point a parallel
+build via a dedicated library (e.g. nanoflann's own parallel build support, if
+added upstream) is the right path.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

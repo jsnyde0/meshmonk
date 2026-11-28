@@ -1,0 +1,1083 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://jsnyde0.github.io/meshmonk/verification-audit-2026-11-28/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Verification audit — 2026-11-28 - MeshMonk</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#verification-audit-2026-11-28" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="MeshMonk" class="md-header__button md-logo" aria-label="MeshMonk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MeshMonk
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Verification audit — 2026-11-28
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jsnyde0/meshmonk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jsnyde0/meshmonk
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../quickstart/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Quickstart
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../cli/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  CLI Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../gotchas/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Gotchas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../decisions/ADR-001-meshmonk-modernization/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Decisions
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="MeshMonk" class="md-nav__button md-logo" aria-label="MeshMonk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MeshMonk
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jsnyde0/meshmonk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jsnyde0/meshmonk
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/rigid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rigid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/nonrigid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nonrigid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/pyramid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pyramid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gotchas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gotchas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/ADR-001-meshmonk-modernization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="verification-audit-2026-11-28">Verification audit — 2026-11-28</h1>
+<p><code>/verify audit</code> over meshmonk's feedback loops: tests (Python, C++), benchmarks/profiling, bindings build, CI, demo assets. Findings are filed as beads labelled <code>verify-audit</code> (list at the end). Every result below was <strong>observed</strong> unless marked <em>inferred</em>.</p>
+<ul>
+<li>Local runs: clean <code>git worktree</code> of <code>1485a35</code> at <code>/tmp/mm-verify-wt2</code> (out-of-tree from the driver's checkout), <code>CMAKE_BUILD_PARALLEL_LEVEL=8</code>, Python 3.13.15 via <code>uv</code>. The machine was shared with a concurrent build (load average ~34), so wall times here run 3–5x above an idle machine.</li>
+<li>CI evidence: <code>gh run list</code> / <code>gh run view --log-failed</code> on <code>main</code>; reference run <code>39832513917</code> (CI, <code>0af8809</code>, 2026-10-22) and the latest nightly-benchmarks run (2026-11-27).</li>
+<li>Not re-filed (in flight): mm-0bs (gtest harness), mm-1f8, mm-bv3, mm-yln, mm-2yw.1/.2/.3.</li>
+</ul>
+<h2 id="headline">Headline</h2>
+<p><strong>Local loops are green; CI is red end to end and has been since at least 2026-04-24.</strong> No PR-CI cell has reached <code>pytest</code> in that window, and the nightly benchmark gate has failed on 40 of 40 nights. The repo's working gate is the local command in <code>.claude/harness.md</code>, and that gate still passes.</p>
+<h2 id="what-ran">What ran</h2>
+<table>
+<thead>
+<tr>
+<th>Loop</th>
+<th>Command</th>
+<th>Result (verbatim)</th>
+<th>Wall time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build + bindings</td>
+<td><code>uv sync --extra dev --extra io</code></td>
+<td><code>SYNC_EXIT=0</code></td>
+<td>4m06s (cold, loaded host)</td>
+</tr>
+<tr>
+<td>Python suite (gate leg 1)</td>
+<td><code>uv run pytest tests/ --ignore=tests/test_golden.py -rfEs</code></td>
+<td><code>365 passed, 8 skipped, 23 warnings in 136.57s</code></td>
+<td>2m19s</td>
+</tr>
+<tr>
+<td>Golden Tier 3 (gate leg 2)</td>
+<td><code>uv run pytest tests/test_golden.py -v -m "not advisory"</code></td>
+<td><code>3 passed, 1 deselected in 126.00s</code></td>
+<td>2m07s</td>
+</tr>
+<tr>
+<td>Typecheck</td>
+<td><code>uv run pyright meshmonk/</code></td>
+<td>exit 0 (plus a "new pyright version" notice)</td>
+<td>10s</td>
+</tr>
+<tr>
+<td>CLI smoke</td>
+<td><code>uv run meshmonk rigid data/Template.obj data/demoFace.obj --out …</code></td>
+<td><code>Saved result to …</code>, file non-empty</td>
+<td>41s</td>
+</tr>
+<tr>
+<td>Benchmarks smoke</td>
+<td><code>OMP_NUM_THREADS=1 uv run pytest benchmarks/ --benchmark-only --benchmark-min-rounds=2 -k 1K</code></td>
+<td><code>3 passed, 6 deselected in 68.77s</code></td>
+<td>69s</td>
+</tr>
+<tr>
+<td>Lint/format</td>
+<td><code>uvx pre-commit run --all-files</code> (clean tree)</td>
+<td><code>ruff…Failed (Found 13 errors.)</code>, <code>ruff-format…Failed (18 files reformatted)</code>, <code>cmake-format…Failed</code>, <code>fix end of files…Failed</code>; clang-format, check-yaml Passed</td>
+<td>17s</td>
+</tr>
+<tr>
+<td>Docs</td>
+<td><code>uv run --extra docs mkdocs build --strict</code></td>
+<td>10 × <code>WARNING - Doc file 'decisions/ADR-00x…' contains a link '../../history/…'</code> → aborts</td>
+<td>~10s</td>
+</tr>
+</tbody>
+</table>
+<p>All 8 skips are <code>tests/test_profiling_bindings_748_2.py</code> "This test only applies to ON builds". The <code>-DMESHMONK_PROFILING=ON</code> path runs in no loop (mm-17k).</p>
+<h2 id="ci-state-observed-via-gh">CI state (observed via <code>gh</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Workflow / job</th>
+<th>State</th>
+<th>Failing step and error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CI › build-and-test (17 cells: ubuntu 22.04/24.04 gcc+clang, macOS-14, Windows; py3.10–3.13)</td>
+<td><strong>failure, all 17</strong></td>
+<td>"Verify tracked type stub matches the built module": <code>ModuleNotFoundError: No module named 'meshmonk._meshmonk_core'</code>. The "Run tests" step is therefore <strong>skipped</strong> in every cell (mm-bes)</td>
+</tr>
+<tr>
+<td>CI › integration-test</td>
+<td>skipped (needs build-and-test)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>CI › cibuildwheel dry-run</td>
+<td>failure</td>
+<td>5 tests fail in the wheel test: 4 × <code>ModuleNotFoundError: No module named 'click'</code>, plus <code>test_demo_runs_rigid_mode - AssertionError: Demo meshes not found.</code> (mm-9cw)</td>
+</tr>
+<tr>
+<td>CI › pre-commit</td>
+<td>failure</td>
+<td>same as the local run (mm-rx9)</td>
+</tr>
+<tr>
+<td>CI › deploy docs</td>
+<td>failure</td>
+<td><code>Aborted with 10 warnings in strict mode!</code> (mm-pfk)</td>
+</tr>
+<tr>
+<td>CI › typecheck</td>
+<td>success</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Nightly golden</td>
+<td>success, daily</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Nightly benchmarks</td>
+<td><strong>failure, 40/40</strong></td>
+<td><code>test_bench_rigid[7K] … PercentageRegressionCheck: 224.946024748 &gt; 20.000000000</code> (every scenario +177–225%; pyramid leg skipped) (mm-f2v)</td>
+</tr>
+<tr>
+<td>Release</td>
+<td>not run in window</td>
+<td>its sdist test uses the same unpinned install, so it will hit the click failure (mm-9cw)</td>
+</tr>
+</tbody>
+</table>
+<p>Why local is green while CI is red:
+- <code>uv.lock</code> pins typer 0.24.1, which still depends on click. CI installs unpinned (<code>uv pip install --system ".[dev,io]"</code>) and gets typer 0.29.3, which no longer depends on click, so the lockfile hides the failure.
+- Locally <code>uv sync</code> makes an editable install, whose loader finds the <code>.so</code> even from the repo root. CI installs non-editable and runs <code>python -c</code> from the checkout root, where the source <code>meshmonk/</code> directory shadows the installed package. <em>Inferred</em> from the error plus the observed editable-loader <code>find_spec</code> result; not reproduced with a non-editable install.</p>
+<h2 id="rungs-of-reach-what-this-repo-has">Rungs of reach (what this repo has)</h2>
+<table>
+<thead>
+<tr>
+<th>Rung</th>
+<th>Present?</th>
+<th>Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static checks</td>
+<td>partly</td>
+<td>pyright on <code>meshmonk/</code> (green); ruff, clang-format, cmake-format via pre-commit (red at HEAD); <strong>no C++ warning flags, no sanitizers</strong> (mm-63v)</td>
+</tr>
+<tr>
+<td>Unit + property tests</td>
+<td>partly</td>
+<td>pytest Tier 1 analytical/Tier 2 cube fixture (<code>tests/test_rigid_analytical.py</code>, <code>test_primitives.py</code>). C++ classes are tested only through Python; gtest is mm-0bs (in flight). <strong>No property-based tool</strong> (mm-q3y)</td>
+</tr>
+<tr>
+<td>The app's CLI</td>
+<td>yes</td>
+<td><code>meshmonk rigid/pyramid/demo</code> via <code>tests/test_cli.py</code> (CliRunner) plus CI integration-test (currently skipped)</td>
+</tr>
+<tr>
+<td>Scripted headless runs</td>
+<td>partly</td>
+<td>golden characterization (<code>tests/test_golden.py</code>, nightly, green); benchmarks (red in CI); <code>profiling/run_profile.py</code> (needs an ON build). Demo scripts are exercised by nothing (mm-fzg)</td>
+</tr>
+<tr>
+<td>The real thing used as its user would</td>
+<td><strong>no</strong></td>
+<td>no <code>.agents/skills/verify-*</code>. <code>scripts/linux_e2e_smoke.sh</code> is docker + PNGs for human eyes, manual (mm-sao)</td>
+</tr>
+<tr>
+<td>Real world / human</td>
+<td>yes, by design</td>
+<td>Tier 3 visual sign-off in Blender/MeshLab (ADR-001 D7)</td>
+</tr>
+<tr>
+<td>Mutation testing (beside the ladder)</td>
+<td><strong>no</strong></td>
+<td>none (mm-e1n)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mechanism-notes-for-the-inventory-rewrite-mm-fr7">Mechanism notes (for the inventory rewrite, mm-fr7)</h2>
+<ul>
+<li><strong>Gate command</strong> (<code>.claude/harness.md</code>): <code>uv run pytest tests/ -q --ignore=tests/test_golden.py &amp;&amp; uv run pytest tests/test_golden.py -v -m "not advisory"</code>. Catches binding/API/CLI regressions plus numeric drift on the real face scan. Less useful for: perf, profiling-ON code, installed-wheel layout, unpinned-dependency drift (the lockfile masks it). The documented ~48s total held on an idle host; today it took ~4.5 min on a loaded one.</li>
+<li><strong>Golden Tier 3</strong> is the only loop that compares real nonrigid/pyramid output numerically. Keep it in the dispatch gate. Tier 3.5 legacy-baseline stays advisory (cross-platform FP drift).</li>
+<li><strong>Stub check</strong>: CI-only (nanobind stubgen plus AST compare against tracked <code>meshmonk/_meshmonk_core.pyi</code>). It catches binding signature drift without a C++ test. Run it from outside the source tree.</li>
+<li><strong>Benchmarks</strong>: useful locally only as before/after on the same idle host (ADR-002 D4). The committed baseline is meaningless off its capture machine.</li>
+<li><strong>Installed-layout tests</strong> (cibuildwheel and release sdist legs) are the only loops that test the package as a user installs it. They currently fail, and no local equivalent is documented.</li>
+</ul>
+<h2 id="fit-profiles">Fit profiles</h2>
+<ul>
+<li>For <strong>C++ algorithm changes in <code>library/src</code></strong>, prefer the gate command (both legs) because the golden leg is the only check on real-mesh numeric output and costs about 1 min idle. Add mm-0bs's gtest target once it lands, for per-class failures before the Python layer.</li>
+<li>For <strong>binding or signature changes in <code>bindings/bindings.cpp</code></strong>, prefer the stub check (regenerate <code>.pyi</code>, AST-compare) plus <code>tests/test_type_hints_h31.py</code>, because pytest alone misses a stale tracked stub that pyright users consume.</li>
+<li>For <strong>CLI or dependency changes</strong>, prefer a fresh-venv non-editable install with no lockfile, then the cibuildwheel test command run from outside the source tree, because the lockfile and the editable install both mask exactly this class of failure (observed: click, demo data dir).</li>
+<li>For <strong>perf work (mm-1f8, mm-bv3, mm-yln)</strong>, prefer same-host A/B with <code>benchmarks/</code> at <code>OMP_NUM_THREADS=1</code> on an idle machine, plus <code>profiling/run_profile.py</code> on an ON build, because the nightly gate is currently uninformative (mm-f2v) and ADR-002 D1 (FIRM) requires a measured win.</li>
+<li>For <strong>docs and ADR edits</strong>, prefer <code>uv run --extra docs mkdocs build --strict</code> because CI's deploy aborts on any broken link.</li>
+</ul>
+<h2 id="property-based-and-mutation-testing-build-it-options">Property-based and mutation testing (build-it options)</h2>
+<ul>
+<li><strong>Property</strong>: no tool in the repo, so per the methodology add Hegel (hypothesis as fallback). Highest-value invariants: SE(3) recovery by <code>rigid_register</code>; malformed input always raises <code>MeshMonkError</code> and never crashes; <code>downsample_mesh</code> never grows and keeps faces valid. mm-q3y, design-free.</li>
+<li><strong>Mutation</strong>: none. The Python layer is thin, so <code>mutmut</code> there measures little; real value is mutating <code>library/src</code> (Mull/dextool), which costs one extension rebuild per mutant. That becomes cheap only after mm-0bs gives a gtest target. mm-e1n, needs-design.</li>
+</ul>
+<h2 id="where-qa-a-fresh-non-author-journey-walk-applies">Where QA (a fresh non-author journey walk) applies</h2>
+<p>The builder's rungs here stop at pytest + CliRunner on the repo checkout. A builder is blind to three things: (1) <strong>the installed package</strong> (wheel layout, unpinned deps, release-asset download, as the click and demo-data failures show), (2) <strong>error journeys as a researcher reads them</strong> (missing trimesh, offline <code>--download</code>, degenerate meshes, size-mismatched meshes from issue #17), and (3) <strong>visual plausibility of nonrigid output</strong>. QA kinds: <em>Use it</em> for the CLI/API quickstart and install path; <em>Break it</em> for bad input and offline download; <em>Measure it</em> for golden RMSE; <em>Hand to the human</em> for the nonrigid visual check (ADR-001 D7 Tier 3). A release, and any epic that touches <code>cli.py</code> or packaging, should get a journey walk. The skill that would carry it (<code>/verify scaffold</code>) does not exist yet: mm-sao.</p>
+<h2 id="findings-filed">Findings filed</h2>
+<table>
+<thead>
+<tr>
+<th>Bead</th>
+<th>P</th>
+<th>Kind</th>
+<th>Summary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mm-bes</td>
+<td>1</td>
+<td>design-free</td>
+<td>CI stub step fails in all 17 cells; pytest never runs in CI</td>
+</tr>
+<tr>
+<td>mm-9cw</td>
+<td>1</td>
+<td>design-free</td>
+<td>Installed-package test legs fail 5 tests (undeclared <code>click</code>, repo-layout demo test)</td>
+</tr>
+<tr>
+<td>mm-rx9</td>
+<td>2</td>
+<td>design-free</td>
+<td>pre-commit fails on 4 hooks at HEAD</td>
+</tr>
+<tr>
+<td>mm-pfk</td>
+<td>2</td>
+<td>design-free</td>
+<td>mkdocs <code>--strict</code> aborts on 10 broken ADR links</td>
+</tr>
+<tr>
+<td>mm-f2v</td>
+<td>2</td>
+<td>needs-design</td>
+<td>Nightly benchmark gate red 40/40: baseline not from the runner profile (ADR-002 D6)</td>
+</tr>
+<tr>
+<td>mm-dky</td>
+<td>2</td>
+<td>needs-design</td>
+<td>CI red ~7 months unnoticed: no required checks or alerting</td>
+</tr>
+<tr>
+<td>mm-q3y</td>
+<td>3</td>
+<td>design-free</td>
+<td>Property-based tests for registration invariants</td>
+</tr>
+<tr>
+<td>mm-63v</td>
+<td>3</td>
+<td>design-free</td>
+<td>C++ warnings + ASan/UBSan leg</td>
+</tr>
+<tr>
+<td>mm-fzg</td>
+<td>3</td>
+<td>design-free</td>
+<td>Demo scripts unexercised; <code>demo/Template.obj</code> drifts from <code>data/</code></td>
+</tr>
+<tr>
+<td>mm-17k</td>
+<td>3</td>
+<td>design-free</td>
+<td>8 profiling-ON tests skip everywhere; no ON build leg</td>
+</tr>
+<tr>
+<td>mm-fr7</td>
+<td>3</td>
+<td>design-free</td>
+<td>Move <code>.claude/harness.md</code> to canonical <code>.claude/verification.md</code> with rungs + fit profiles</td>
+</tr>
+<tr>
+<td>mm-sao</td>
+<td>3</td>
+<td>needs-design</td>
+<td>Scaffold <code>verify-meshmonk</code> skill for non-author journey walks</td>
+</tr>
+<tr>
+<td>mm-e1n</td>
+<td>4</td>
+<td>needs-design</td>
+<td>Mutation testing: layer and tool choice</td>
+</tr>
+</tbody>
+</table>
+<p>Suggested order: mm-bes, then mm-9cw (together these unblock the whole PR matrix), then mm-rx9 and mm-pfk (CI fully green), then mm-dky so it stays green.</p>
+<h2 id="audit-process-note">Audit-process note</h2>
+<p>Running <code>pre-commit run --all-files</code> applies <code>--fix</code> and rewrites files. Run it only in a throwaway worktree; it rewrote 27 files in the first scratch worktree used here. The driver's checkout was not touched.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

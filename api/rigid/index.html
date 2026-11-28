@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -262,6 +262,25 @@
     
   
   CLI Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../gotchas/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Gotchas
 
       </a>
     </li>
@@ -540,6 +559,39 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked Example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#return-value-rigidregresult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Return Value — RigidRegResult
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-pitfalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Pitfalls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#meshmonk.rigid_register" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -552,10 +604,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#meshmonk.rigid_register--parameters" class="md-nav__link">
+  <a href="#meshmonk.rigid_register--named-parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        Named Parameters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#meshmonk.rigid_register--kwargs-per-function-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        **kwargs — per-function scope
       
     </span>
   </a>
@@ -773,6 +836,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../gotchas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gotchas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../decisions/ADR-001-meshmonk-modernization/" class="md-nav__link">
         
   
@@ -814,6 +904,79 @@
 
 
 <h1 id="rigid-registration">Rigid Registration</h1>
+<p>Rigid registration finds the best SE(3) transform — rotation + translation, with
+optional uniform scaling — that aligns the floating mesh to the target. Use it when
+you expect no surface deformation: pose correction, symmetry alignment, or as a
+pre-alignment step before nonrigid or pyramid registration.</p>
+<p>It is the fastest of the three registration methods. If the meshes require local
+surface deformation to match, use <code>nonrigid_register</code> or <code>pyramid_register</code> instead.</p>
+<hr />
+<h2 id="worked-example">Worked Example</h2>
+<pre><code class="language-python">import meshmonk
+
+# Pattern A: pass file paths directly (requires meshmonk[io])
+result = meshmonk.rigid_register(
+    floating=&quot;Template.obj&quot;,
+    target=&quot;demoFace.obj&quot;,
+    num_iterations=80,
+    use_scaling=False,
+)
+
+# Inspect the result
+print(result.aligned_vertices.shape)   # (N, 3) float32 — aligned positions
+print(result.aligned_features.shape)   # (N, 6) float32 — positions + normals
+print(result.transform.matrix)         # (4, 4) float32 — SE(3) homogeneous matrix
+print(result.iterations_run)           # int — how many ICP iterations ran
+
+# Save the result
+import trimesh, numpy as np
+floating = trimesh.load(&quot;Template.obj&quot;)
+registered = trimesh.Trimesh(
+    vertices=np.asarray(result.aligned_vertices, dtype=np.float64),
+    faces=floating.faces,
+    process=False,
+)
+registered.export(&quot;Template_rigid.obj&quot;)
+</code></pre>
+<hr />
+<h2 id="return-value-rigidregresult">Return Value — <code>RigidRegResult</code></h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Shape / Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aligned_features</code></td>
+<td><code>(N, 6)</code> float32</td>
+<td>Transformed floating-mesh feature matrix. Columns 0–2 are positions, columns 3–5 are normals.</td>
+</tr>
+<tr>
+<td><code>aligned_vertices</code></td>
+<td><code>(N, 3)</code> float32</td>
+<td>Shorthand property — <code>aligned_features[:, :3]</code>.</td>
+</tr>
+<tr>
+<td><code>transform</code></td>
+<td><code>RigidTransform</code></td>
+<td>SE(3) rigid transform that maps original floating positions to aligned positions. Access <code>.matrix</code> for the <code>(4, 4)</code> homogeneous form.</td>
+</tr>
+<tr>
+<td><code>iterations_run</code></td>
+<td><code>int</code></td>
+<td>Number of ICP iterations actually performed (may be less than <code>num_iterations</code> if convergence was early).</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="../types/">Types</a> for the full <code>RigidTransform</code> API.</p>
+<hr />
+<h2 id="common-pitfalls">Common Pitfalls</h2>
+<p>See <a href="../../gotchas/">Gotchas</a> for issues that affect all registration methods, including
+float32 requirements, face dtype, and flag semantics.</p>
+<hr />
 
 
 <div class="doc doc-object doc-function">
@@ -842,21 +1005,58 @@
     target_flags=flags_target,
 )
 </code></pre>
-<h4 id="meshmonk.rigid_register--parameters">Parameters</h4>
-<p>floating, target:
-    trimesh.Trimesh objects, file path strings, or pathlib.Path objects.
-floating_features, target_features:
-    (N, 6) float32 feature matrices (positions + normals).
-floating_faces, target_faces:
-    (M, 3) int32 face index arrays.
-floating_flags, target_flags:
-    (N,) float32 per-vertex flags (1.0 = active, 0.0 = masked).
-normals:
-    Optional explicit (N, 3) normals for Pattern A.
-compute_normals_flag:
-    If True, force recomputation of normals even when mesh.vertex_normals is available.
-**kwargs:
-    Param overrides. See kwarg flattening rule in design doc.</p>
+<h4 id="meshmonk.rigid_register--named-parameters">Named Parameters</h4>
+<p>Pattern A (mesh objects / file paths):
+    floating, target : Mesh | None
+        trimesh.Trimesh objects, file path strings, or pathlib.Path objects.</p>
+<p>Pattern B (raw numpy arrays):
+    floating_features, target_features : NDArray | None
+        (N, 6) float32 feature matrices (positions + normals).
+    floating_faces, target_faces : NDArray | None
+        (M, 3) int32 face index arrays.
+    floating_flags, target_flags : NDArray | None
+        (N,) float32 per-vertex flags (1.0 = active, 0.0 = masked).</p>
+
+
+<details class="pattern-a-only" open>
+  <summary>Pattern A only</summary>
+  <p>normals : NDArray | None
+    Explicit (N, 3) normals for the floating mesh.
+compute_normals_flag : bool
+    Force recomputation of normals even when mesh normals are available.</p>
+</details>        <h4 id="meshmonk.rigid_register--kwargs-per-function-scope">**kwargs — per-function scope</h4>
+<p>The table below lists every accepted kwarg and which functions accept it
+(Y = accepted, — = raises TypeError).</p>
+<p>==========================================  ================================================  =======  =========  =======
+kwarg                                       params field                                      rigid    nonrigid   pyramid
+==========================================  ================================================  =======  =========  =======
+correspondences_symmetric                   params.correspondences.symmetric                    Y          Y         Y
+correspondences_num_neighbours              params.correspondences.num_neighbours               Y          Y         Y
+correspondences_flag_threshold [1]          params.correspondences.flag_threshold               Y          Y         Y
+correspondences_equalize_push_pull          params.correspondences.equalize_push_pull           Y          Y         Y
+inlier_kappa                                params.inliers.kappa                                Y          Y         Y
+inlier_use_orientation                      params.inliers.use_orientation                      Y          Y         Y
+num_iterations                              params.num_iterations                               Y          Y         Y
+use_scaling                                 params.use_scaling                                  Y          —         —
+transform_sigma                             params.transform.sigma                              —          Y         Y
+transform_num_viscous_iterations_start [2]  params.transform.num_viscous_iterations_start       —          Y         Y
+transform_num_viscous_iterations_end        params.transform.num_viscous_iterations_end         —          Y         Y
+transform_num_elastic_iterations_start [2]  params.transform.num_elastic_iterations_start       —          Y         Y
+transform_num_elastic_iterations_end        params.transform.num_elastic_iterations_end         —          Y         Y
+downsample_float_start                      params.downsample.float_start                       —          —         Y
+downsample_target_start                     params.downsample.target_start                      —          —         Y
+downsample_float_end                        params.downsample.float_end                         —          —         Y
+downsample_target_end                       params.downsample.target_end                        —          —         Y
+num_pyramid_layers                          params.num_pyramid_layers                           —          —         Y
+==========================================  ================================================  =======  =========  =======</p>
+<p>Passing a kwarg not in the Y column for a given function raises TypeError.</p>
+<p>[1] pyramid_register defaults correspondences_flag_threshold to 0.999
+    (MATLAB convention) when not explicitly passed. rigid/nonrigid use the
+    C++ struct default.
+[2] pyramid_register auto-populates transform_num_viscous_iterations_start
+    and transform_num_elastic_iterations_start to num_iterations when not
+    explicitly passed. Explicit pass detected via kwargs.keys() — do not
+    refactor to .get().</p>
 <h4 id="meshmonk.rigid_register--returns">Returns</h4>
 <p>RigidRegResult</p>
 
@@ -961,10 +1161,10 @@ compute_normals_flag:
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

@@ -1,0 +1,1328 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://jsnyde0.github.io/meshmonk/decisions/ADR-002-perf-track/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>ADR-002: Performance Track — Harness-First, OpenMP-Parallel - MeshMonk</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adr-002-performance-track-harness-first-openmp-parallel" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="MeshMonk" class="md-header__button md-logo" aria-label="MeshMonk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MeshMonk
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ADR-002: Performance Track — Harness-First, OpenMP-Parallel
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jsnyde0/meshmonk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jsnyde0/meshmonk
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../quickstart/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Quickstart
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../cli/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  CLI Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../gotchas/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Gotchas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../ADR-001-meshmonk-modernization/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Decisions
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="MeshMonk" class="md-nav__button md-logo" aria-label="MeshMonk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MeshMonk
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jsnyde0/meshmonk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jsnyde0/meshmonk
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/rigid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rigid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/nonrigid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nonrigid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pyramid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pyramid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gotchas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gotchas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ADR-001-meshmonk-modernization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="adr-002-performance-track-harness-first-openmp-parallel">ADR-002: Performance Track — Harness-First, OpenMP-Parallel</h1>
+<p><strong>Status:</strong> Accepted
+<strong>Date:</strong> 2026-04-21
+<strong>Design:</strong> <a href="https://github.com/jsnyde0/meshmonk/blob/main/history/2026-04-21-perf-track-design.md">Perf track design doc</a>
+<strong>Parent:</strong> <a href="../ADR-001-meshmonk-modernization/">ADR-001 meshmonk-modernization</a>
+<strong>Related:</strong> Beads <code>meshmonk-modernization-44m</code>, <code>-9f5</code>, <code>-6a5</code>, <code>-bdt</code></p>
+<h2 id="context">Context</h2>
+<p>The registration hot paths (<code>NeighbourFinder::update</code>, <code>ViscoElasticTransformer::_update_*</code>, <code>InlierDetector::_smooth_inlier_weights</code>, <code>NonrigidRegistration</code>) have never been benchmarked or parallelized. Four related beads were filed 2026-04-21 after a triage scan. The work needs a coherent sequencing + invariants framework, not four independent patches.</p>
+<p>OpenMP is not currently linked — <code>CMakeLists.txt:44-45</code> explicitly notes this. Adding it is a real but minor toolchain change, and it's the natural choice given Eigen already uses OpenMP when available and the targeted loops are embarrassingly parallel.</p>
+<p>This ADR records the decisions that shape the perf epic. Algorithmic identity and the public API surface are not up for discussion here — they're covered by ADR-001.</p>
+<h2 id="decisions">Decisions</h2>
+<h3 id="d1-measure-before-optimize-benchmark-harness-is-a-strict-prerequisite">D1: Measure before optimize — benchmark harness is a strict prerequisite</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p>No performance optimization merges to main without (a) a baseline recorded on the <code>benchmarks/</code> harness, and (b) a measured win over that baseline demonstrated in the PR description.</p>
+<p><strong>Rationale:</strong></p>
+<p>The codebase has no benchmark history. Perf claims without measurement accumulate as untested folklore. The harness (<code>meshmonk-modernization-44m</code>) must land first to give every subsequent change a real number to beat. This also sets up a regression gate that catches accidental slowdowns in unrelated changes — cheap insurance.</p>
+<p>The harness uses <code>pytest-benchmark</code> (added to <code>[project.optional-dependencies].dev</code> in <code>pyproject.toml</code> by <code>44m</code> — it is NOT currently in the dev stack despite being low-ceremony to adopt) with scenarios covering rigid/nonrigid/pyramid × (1K, 5K, 50K) vertices. A curated subset runs nightly on CI with a 20% regression tolerance for rigid/nonrigid and a 30% tolerance for pyramid (variable iteration count from annealing makes it noisier). Baselines run with <code>OMP_NUM_THREADS=1</code> and <code>EIGEN_DONT_PARALLELIZE=1</code> pinned so the reported speedup is strictly the incremental effect of MeshMonk-level pragmas, not contaminated by Eigen's opportunistic threading.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pytest-benchmark harness first (chosen)</strong></td>
+<td>• Low ceremony<br>• Measurable wins<br>• Regression gate</td>
+<td>• ~1 day upfront before any perf work</td>
+</tr>
+<tr>
+<td>Optimize first, benchmark later</td>
+<td>• Faster to first patch</td>
+<td>• Perf claims unverifiable<br>• No regression protection<br>• Invites drift</td>
+</tr>
+<tr>
+<td>asv (airspeed velocity)</td>
+<td>• Richer history UI</td>
+<td>• Heavier setup<br>• Overkill for 4-scenario matrix</td>
+</tr>
+<tr>
+<td>google-benchmark for C++ only</td>
+<td>• Native C++ timing</td>
+<td>• Doesn't exercise the Python boundary (where users care)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong></p>
+<ul>
+<li>A perf bug materializes that's visibly broken (&gt;10× slowdown) and needs a same-day hotfix — then we ship the fix with a post-hoc benchmark rather than blocking on harness-first.</li>
+</ul>
+<hr />
+<h3 id="d2-openmp-for-parallelization-not-stdexecution-not-tbb">D2: OpenMP for parallelization — not std::execution, not TBB</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p>Adopt OpenMP (<code>#pragma omp parallel for</code>) for the parallelizable loops in <code>NeighbourFinder::update</code>, <code>ViscoElasticTransformer::_update_*</code>, and <code>InlierDetector::_smooth_inlier_weights</code>. Add <code>find_package(OpenMP REQUIRED)</code> + <code>target_link_libraries(meshmonk_lib PUBLIC OpenMP::OpenMP_CXX)</code> to <code>library/CMakeLists.txt</code>.</p>
+<p><strong>Rationale:</strong></p>
+<ul>
+<li>Eigen already links OpenMP when available (see <code>vendor/eigen-3.4.0/Eigen/src/Core/products/Parallelizer.h</code>). Adding it at the meshmonk level doesn't introduce a novel dependency concept — it formalizes what Eigen was already probing for.</li>
+<li>OpenMP is shipped with every target compiler (GCC, Clang via libomp, MSVC) and requires zero runtime install on Linux/Windows. macOS needs <code>libomp</code> via Homebrew; cibuildwheel already handles this.</li>
+<li>The targeted loops are embarrassingly parallel — no reductions, no shared-mutable-state, output writes at distinct row indices. OpenMP's pragma-based model is the right level of abstraction; <code>std::execution</code> adds C++17 parallel algorithms complexity without benefit.</li>
+<li>TBB would add a runtime dependency to the wheel. Not worth it for three loops.</li>
+</ul>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OpenMP (chosen)</strong></td>
+<td>• Pragma-based, minimal code churn<br>• Already probed by Eigen<br>• No runtime dep on Linux/Windows</td>
+<td>• macOS needs libomp via brew<br>• Non-deterministic parallel reductions</td>
+</tr>
+<tr>
+<td><code>std::execution::par</code> (C++17 parallel algorithms)</td>
+<td>• Standard C++</td>
+<td>• Loops don't map cleanly to parallel algorithms (they're not <code>for_each</code> over a range with a simple predicate)<br>• GCC requires TBB backend anyway</td>
+</tr>
+<tr>
+<td>Intel TBB</td>
+<td>• Mature, work-stealing</td>
+<td>• Runtime dep ships in wheel<br>• Higher binding complexity</td>
+</tr>
+<tr>
+<td>Hand-rolled <code>std::thread</code> pool</td>
+<td>• No external dep</td>
+<td>• Reinvent scheduling, reinvent bugs</td>
+</tr>
+<tr>
+<td>Keep sequential</td>
+<td>• No toolchain change</td>
+<td>• Leaves 4-8× on the table</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong></p>
+<ul>
+<li>Apple Silicon <code>libomp</code> proves unreliable in cibuildwheel (verify during 9f5).</li>
+<li>A future GPU backend is introduced — then CUDA/HIP parallelism replaces OpenMP for those paths, but OpenMP stays for CPU fallback.</li>
+</ul>
+<hr />
+<h3 id="d3-tolerance-based-numeric-invariance-check-not-bitwise">D3: Tolerance-based numeric invariance check, not bitwise</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p>Every perf change must pass the existing e2e test suite (<code>tests/test_registration_e2e.py</code>) with its current tolerances. Bitwise-equal output is <strong>not</strong> required — parallel float reductions are non-associative and bit-reproducibility across thread counts is neither achievable nor worth pursuing.</p>
+<p><strong>Rationale:</strong></p>
+<p><code>6a5</code> (cache temporaries, no parallelism) should produce bitwise-identical output since the operations are unchanged — and D4 enforces this specifically (see D4 criterion 5). <code>9f5</code> and <code>bdt</code> introduce OpenMP and may produce output that differs by a few ULPs on some entries.</p>
+<p>The existing e2e suite in <code>tests/test_registration_e2e.py</code> uses scalar aggregate thresholds (<code>step.mean() &lt; 10.0</code>, <code>move.mean() &gt; 10.0</code>, <code>diff.mean() &lt; 5.0</code>, <code>step.max() &lt; 50.0</code>) — these catch gross breakage but are too coarse to detect subtle loop-variable races introduced by incorrect parallelization. The <strong>parallel-vs-sequential parity test</strong> described in the design doc (a dedicated test run of the affected registration path under <code>OMP_NUM_THREADS=1</code> vs default threads, asserting output equivalence within ~1e-5 on aligned vertex coordinates) is the real numeric guard for <code>9f5</code> and <code>bdt</code>, and is a <strong>required artifact</strong> of those beads — not a "nice to have".</p>
+<p>If a user needs deterministic output, <code>OMP_NUM_THREADS=1</code> restores sequential behavior. This is documented in <code>benchmarks/README.md</code> and a future <code>docs/gotchas.md</code>.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tolerance-based (chosen)</strong></td>
+<td>• Matches physical reality of parallel fp<br>• No artificial constraints on implementation</td>
+<td>• Users wanting bitwise determinism must set <code>OMP_NUM_THREADS=1</code></td>
+</tr>
+<tr>
+<td>Bitwise-identical required</td>
+<td>• Fully deterministic</td>
+<td>• Infeasible with parallel reductions without perf cost<br>• Forces sequential or deterministic-reduction schemes</td>
+</tr>
+<tr>
+<td>Deterministic reduction (e.g. tree-reduce with fixed associativity)</td>
+<td>• Deterministic &amp; parallel</td>
+<td>• Adds complexity to every loop<br>• Slower than naive parallel sum</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong></p>
+<ul>
+<li>A downstream user requires bitwise reproducibility for regulatory reasons — would need a separate deterministic mode, probably via compile-time flag.</li>
+<li>E2e tolerances are tightened below the parallel-fp noise floor.</li>
+</ul>
+<hr />
+<h3 id="d4-per-optimization-merge-gate-measurable-win-required">D4: Per-optimization merge gate — measurable win required</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p>Each of <code>9f5</code>, <code>6a5</code>, <code>bdt</code> merges only when the PR description includes:
+1. Baseline wall-clock from <code>benchmarks/baseline.json</code> for affected scenarios.
+2. Post-change wall-clock on the same harness.
+3. E2e tests green (with existing aggregate-threshold tolerances).
+4. Speedup ≥ a bead-specific threshold: <code>9f5</code> ≥ 2× on 5K-nonrigid, <code>6a5</code> ≥ 5% on 5K-pyramid (raised from an initial 3% based on prior GitHub Actions run-to-run variance data — 3% falls inside CI noise), <code>bdt</code> ≥ 1.5× on 5K-nonrigid. The <code>6a5</code> revised expected range (3–8% after the F1/F2 inner-loop-only scope boundary) means this bead may fall below its threshold; that is acceptable per this ADR's own escape hatch (below) — the PR closes and we re-triage with real numbers. Refresh the floor after 44m provides a noise characterization.
+5. <strong>For <code>6a5</code> only:</strong> bitwise-identical e2e output vs baseline. <code>6a5</code> changes memory layout, not operations — output must not shift. A diff of registration vertex arrays vs a committed reference is cheap insurance against accidental reordering during the hoist. <code>9f5</code> and <code>bdt</code> are exempt from bitwise equality (parallel float reductions are non-associative) and instead must pass the parallel-vs-sequential parity test (see D3).</p>
+<p><strong>Rationale:</strong></p>
+<p>Without per-bead thresholds, we risk merging a "parallel" change that's actually slower due to thread-launch overhead on small inputs. The thresholds are set conservatively to give each change room to underperform expectations while still being net-positive.</p>
+<p>If a bead can't meet its threshold, the PR is closed (not merged with caveats) and the bead re-triaged — maybe the hot path isn't actually hot, maybe the parallelization is wrong, maybe the harness scenario is miscalibrated. That's information we want surfaced cleanly, not buried in merged code.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Per-bead threshold gate (chosen)</strong></td>
+<td>• Forces honest measurement<br>• Closes ineffective changes cleanly</td>
+<td>• Slight friction on borderline wins</td>
+</tr>
+<tr>
+<td>Merge any measured win</td>
+<td>• Lower friction</td>
+<td>• ≤5% "wins" often lost in CI noise; accumulating them wastes review budget</td>
+</tr>
+<tr>
+<td>No threshold, just require green tests</td>
+<td>• Simplest</td>
+<td>• Invites "parallel but not actually faster" merges</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong></p>
+<ul>
+<li>The harness proves too noisy to discriminate at the 3% level — then <code>6a5</code>'s threshold raises to 5-10%.</li>
+</ul>
+<h3 id="d4-outcome-2026-04-22-6a5-closed-below-gate">D4 Outcome (2026-04-22): 6a5 closed below gate</h3>
+<p><strong>Measurement summary:</strong> 1.3–4.0% speedup across 9 scenarios (rigid/nonrigid/pyramid × 1K/3K/7K tiers) on Template.obj (7160 vertices max).</p>
+<p><strong>Key result:</strong> Pyramid@7K = 3.0%. The 7K tier is the closest achievable proxy for the ADR's 5K-pyramid gate target due to Template.obj tier-snapping; the 50K scenario from D1 requires a mesh we do not have.</p>
+<p><strong>Gate outcome: MISS</strong> — 3.0% vs ≥5% threshold. No scenario reached the gate.</p>
+<p><strong>Scaling analysis:</strong> Allocation-hoist wins shrink with mesh size. Per-iteration allocation cost is O(N); compute is O(N log N) or worse. As N grows, allocation's share of wall-clock falls. A 50K synthetic upsample would not be expected to rescue the gate — the scaling direction is unfavorable.</p>
+<p><strong>Note on prior measurement:</strong> A prior harness run measured 5.75% pyramid@7K, but that was against a broken harness — the downsampler had a ratio-semantics defect fixed in bead 03i.1. That number is not comparable to the post-03i.1 results above.</p>
+<p><strong>Action per D4 protocol:</strong> PR closed (code not merged), bead closed. Code preserved in <code>git stash</code> labeled "6a5 hoist code — closed below D4 gate 2026-04-22 (see ADR-002 D4 Outcome)" rather than destroyed, in case future benchmark coverage (e.g. a real 50K mesh, or different workload profile) reopens the question.</p>
+<p><strong>Retained artifacts:</strong> <code>tests/test_memory_layout_regression.py</code> + <code>tests/golden/memory_layout_reference.npy</code> kept as reusable insurance for future memory-layout changes to InlierDetector, NonrigidRegistration, and ViscoElasticTransformer. Originally captured as the 6a5 parity test; reframed as a generic regression guard (no 6a5-specific framing).</p>
+<h3 id="d4-gate-recalibration-2026-04-22-9f5-threshold-lowered-to-13-on-nonrigid7k">D4 Gate Recalibration (2026-04-22): 9f5 threshold lowered to ≥1.3× on nonrigid@7K</h3>
+<p><strong>Original gate:</strong> <code>9f5 ≥ 2× on 5K-nonrigid</code> (criterion 4 above).</p>
+<p><strong>Recalibrated gate:</strong> <code>9f5 ≥ 1.3× on nonrigid@7K, with no regression elsewhere</code>.</p>
+<p><strong>Measurement summary (pre-triage, 2026-04-22, post-03i.1 harness):</strong> The parallelizable k-NN path (<code>NeighbourFinder::update</code>) accounts for 26–37% of nonrigid wall-clock at the 1K/3K/7K tiers (37% at 7K). By Amdahl's law, parallelising that fraction alone caps total speedup at <code>1 / (1 − 0.37) ≈ 1.59×</code> even with a hypothetically free parallel KD-tree search. A realistic parallel KD-tree gets 3–4× on that fraction, giving an expected total speedup of ~1.36–1.45× at 7K — well below the original 2× threshold but comfortably above the recalibrated 1.3× floor.</p>
+<p><strong>Why 2× is unreachable for this workload mix:</strong> The original 2× target implicitly assumed the parallelizable share was ≥50%. Post-harness measurement showed it is not. The remaining non-parallel share (Eigen linear solves, host-side transform application, per-iteration setup) is the dominant cost, and is out of 9f5's scope.</p>
+<p><strong>Mesh-size substitution:</strong> 7K rather than 5K, for the same Template.obj tier-snapping reason documented in the 6a5 Outcome above (we do not have a 5K-exact mesh, and we lack a real 50K mesh for the D1 high-end tier).</p>
+<p><strong>Additional guard clause:</strong> "no regression elsewhere" — rigid and pyramid wall-clock at 1K/3K/7K must not increase (±2% noise band). Parallel thread-launch overhead on smaller inputs (1K) is the failure mode we want to catch.</p>
+<p><strong>If the recalibrated gate is also missed:</strong> Close per the standard D4 protocol (stash + document + close bead). The recalibration is not a gate softening to let the work through — it is an honest correction of an analytical assumption that turned out not to match the code.</p>
+<hr />
+<h3 id="d4-outcome-2026-04-22-9f5-closed-below-recalibrated-gate">D4 Outcome (2026-04-22): 9f5 closed below recalibrated gate</h3>
+<p><strong>Measured result against the recalibrated <code>≥1.3× on nonrigid@7K, no regression elsewhere</code> gate:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>Baseline (OMP=1)</th>
+<th>Post (OMP=14)</th>
+<th>Post (OMP=4)</th>
+<th>Speedup (range across OMP=4 / OMP=14)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>nonrigid@7K (gate)</strong></td>
+<td>1069 ms</td>
+<td>1111 ms</td>
+<td>1105 ms</td>
+<td><strong>0.96–0.97×</strong> (MISS vs ≥1.3×)</td>
+</tr>
+<tr>
+<td>nonrigid@1K</td>
+<td>725 ms</td>
+<td>746 ms</td>
+<td>772 ms</td>
+<td>0.94–0.97× (regression, guard violated)</td>
+</tr>
+<tr>
+<td>nonrigid@3K</td>
+<td>847 ms</td>
+<td>887 ms</td>
+<td>911 ms</td>
+<td>0.93–0.96× (regression, guard violated)</td>
+</tr>
+<tr>
+<td>pyramid@1K / 3K / 7K</td>
+<td>419 / 457 / 545 ms</td>
+<td>433 / 485 / 565 ms</td>
+<td>430 / 468 / 553 ms</td>
+<td>0.97–0.99× (regression, guard violated)</td>
+</tr>
+<tr>
+<td>rigid@7K</td>
+<td>1117 ms</td>
+<td>—</td>
+<td>1162 ms</td>
+<td>0.96× (OMP=4 only; guard violated)</td>
+</tr>
+<tr>
+<td>rigid@1K</td>
+<td>770 ms (baseline)</td>
+<td>—</td>
+<td>not re-measured</td>
+<td>—</td>
+</tr>
+<tr>
+<td>rigid@3K</td>
+<td>892 ms (baseline)</td>
+<td>—</td>
+<td>not re-measured</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><em>rigid@1K and rigid@3K were not re-run as part of the 9f5 measurement sweep. The 9f5 speedup-gate check focused on rigid@7K (the largest tier, most exposed to fork-join overhead at absolute terms). Regression status for rigid@1K/3K is inferred from the pattern seen across nonrigid and pyramid tiers — all tiers regressed — but was not directly measured. Baseline numbers above are from <code>benchmarks/baseline.json</code>.</em></p>
+<p>Both gate criteria failed: gate threshold unmet (0.97× &lt; 1.3×), and the no-regression guard clause triggered on every non-7K-nonrigid benchmark.</p>
+<p><strong>Implementation was correct:</strong> parallel-vs-sequential parity test (D3 required artifact) produced bitwise-identical aligned vertex coordinates under <code>OMP_NUM_THREADS=1</code> vs <code>OMP_NUM_THREADS=4</code> (max-abs-diff = 0.00e+00). All existing e2e and memory-layout tests passed. The OpenMP pragma on <code>NeighbourFinder::update</code> compiled, linked, and executed — it was simply slower than the serial baseline.</p>
+<p><strong>Structural reason the optimization did not pay off at benchmark-reachable mesh sizes:</strong></p>
+<ol>
+<li><code>NeighbourFinder::update</code> is invoked ~42 times per nonrigid run (one per iteration, for both correspondence directions).</li>
+<li>Per invocation, the parallelizable workload is ~7000 query points at the largest benchmark tier, split across 14 cores = ~500 pts/thread. Even at 4 threads, it is ~1750 pts/thread.</li>
+<li>OpenMP parallel-region entry/exit (fork-join + implicit barrier + per-thread stack alloc for the moved-inside temporaries) has fixed overhead per invocation. At this granularity that overhead exceeds the compute savings — especially at the 1K tier, where per-thread workload is &lt;100 points.</li>
+<li>Reducing thread count from 14 → 4 recovered ~6 ms on a 1069 ms baseline — confirming oversubscription is not the root cause; fork-join cost at the invocation rate is.</li>
+</ol>
+<p>The pre-triage Amdahl ceiling of 1.59× assumed idealized parallelization efficiency (zero fork-join cost, linear scaling inside the region). Reality on this workload mix: the k-NN path consumes 26–37% of wall-clock, but parallelising it introduced more overhead than it saved on the benchmark meshes.</p>
+<p><strong>Action per D4 protocol:</strong> Bead <code>meshmonk-modernization-9f5</code> closed (code not merged). Working-tree changes preserved in <code>git stash</code> labeled "9f5 OpenMP NeighbourFinder — closed below D4 recalibrated gate 2026-04-22 (see ADR-002 D4 Outcome 9f5)". Stash index at time of writing was <code>stash@{0}</code>; it subsequently shifted to <code>stash@{1}</code> when the bdt pre-triage instrumentation was stashed (see bdt Outcome below for the final index map). The stash <strong>label</strong> is the durable identifier — prefer <code>git stash list</code> + grep on the label over a fixed index. Code kept rather than destroyed in case future benchmark coverage (a real 50K mesh, or a workload with larger N per NeighbourFinder invocation) reopens the question.</p>
+<!-- Review autonomous fold-in 2026-04-22: corrected stash-index reference
+     to match post-bdt stash list ordering; pointed readers to the stash
+     label for a durable lookup. -->
+
+<p><strong>Implications for <code>bdt</code>:</strong> The same fork-join overhead concern applies to any OpenMP pragma on an inner loop of a multi-iteration registration. <code>bdt</code> targets the nonrigid smoothing/viscoelastic-transform loop. Before implementation, <code>bdt</code> must pre-triage the smoothing-loop wall-clock share against the fixed harness (same pattern as 9f5's 2026-04-22 pre-triage) and verify the per-invocation parallelisable work is large enough to amortize OpenMP fork-join cost at current mesh tiers. If pre-triage shows the same pattern as 9f5 (share &lt;50%, fine-grained invocation), <code>bdt</code> should be closed or deferred without implementation.</p>
+<p><strong>Deferred for future revisit:</strong> When the D1 high-end tier gains a real 50K-vertex benchmark mesh, re-run 9f5 (unstash, rebuild, measure). At 50K points split across 14 threads ≈ 3600 pts/thread, compute-per-invocation should clear the fork-join break-even. The gate to clear at that point is the original <code>≥2×</code> target, <strong>conditional on re-measuring that <code>NeighbourFinder::update</code> consumes &gt;=50% of nonrigid wall-clock at 50K</strong> — otherwise Amdahl still bounds the attainable speedup below 2× and the gate must be recalibrated again.</p>
+<hr />
+<h3 id="d4-outcome-2026-04-22-bdt-closed-without-implementation-pre-triage-failed">D4 Outcome (2026-04-22): bdt closed without implementation (pre-triage failed)</h3>
+<p>Per the 9f5 Outcome's <code>bdt</code> clause, a pre-triage measurement was run before any implementation. Result: <strong>all four target loops combined account for 1.7–7.7% of nonrigid wall-clock</strong> — well below the 50% threshold. Closing <code>meshmonk-modernization-bdt</code> without implementation.</p>
+<p><strong>Pre-triage methodology:</strong> <code>std::chrono::steady_clock</code> instrumentation around the inner <code>for (size_t i = 0; i &lt; _numElements; ...)</code> loop in each of the four target functions:</p>
+<ol>
+<li><code>ViscoElasticTransformer::_update_viscously</code> (library/src/ViscoElasticTransformer.cpp:167)</li>
+<li><code>ViscoElasticTransformer::_update_elastically</code> (library/src/ViscoElasticTransformer.cpp:214)</li>
+<li><code>ViscoElasticTransformer::_update_outlier_transformation</code> (library/src/ViscoElasticTransformer.cpp:258)</li>
+<li><code>InlierDetector::_smooth_inlier_weights</code> (library/src/InlierDetector.cpp:95)</li>
+</ol>
+<p>Instrumented binary run against <code>benchmarks/bench_nonrigid.py</code> at 1K/3K/7K tiers with <code>OMP_NUM_THREADS=1</code>.</p>
+<p><strong>Wall-clock share per tier (inner loop only, cumulative across all ~20 ICP iterations × annealed viscous/elastic/outlier subiterations):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>_numElements</th>
+<th>Nonrigid total† (6-round median, ms)</th>
+<th>Viscous (share)</th>
+<th>Elastic (share)</th>
+<th>Outlier (share)</th>
+<th>Smooth inlier (share)</th>
+<th><strong>Combined 4-loop share</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1K</td>
+<td>1 000</td>
+<td>757 ms/call</td>
+<td>6.3 ms (0.83%)</td>
+<td>6.0 ms (0.79%)</td>
+<td>0.28 ms (0.04%)</td>
+<td>0.0 (dead code)</td>
+<td><strong>1.66%</strong></td>
+</tr>
+<tr>
+<td>3K</td>
+<td>3 000</td>
+<td>895 ms/call</td>
+<td>18.3 ms (2.04%)</td>
+<td>18.4 ms (2.05%)</td>
+<td>0.58 ms (0.06%)</td>
+<td>0.0 (dead code)</td>
+<td><strong>4.16%</strong></td>
+</tr>
+<tr>
+<td>7K</td>
+<td>7 000</td>
+<td>1112 ms/call</td>
+<td>42.4 ms (3.81%)</td>
+<td>42.3 ms (3.80%)</td>
+<td>1.32 ms (0.12%)</td>
+<td>0.0 (dead code)</td>
+<td><strong>7.73%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>† Instrumented-binary wall-clock; <code>std::chrono::steady_clock</code> probes add ~30–50 ms vs the un-instrumented baseline in <code>benchmarks/baseline.json</code>. The share columns are unaffected because both numerator and denominator come from the same instrumented run.</p>
+<p><strong>Amdahl ceiling computation (7K, the most favourable tier):</strong></p>
+<pre><code>upper_bound_speedup = 1 / (1 − parallelizable_share)
+                    = 1 / (1 − 0.0773)
+                    = 1.084×
+</code></pre>
+<p>Even with infinite cores and zero fork-join cost, <code>bdt</code> cannot exceed <strong>1.08× on nonrigid@7K</strong> — nowhere near the <code>≥1.3×</code> gate that 9f5 was recalibrated to, let alone the original <code>≥1.5×</code> gate bdt was scoped to. <strong>The gate is arithmetically unreachable.</strong></p>
+<p><strong>Per-invocation work is also fine-grained (same regime that defeated 9f5):</strong></p>
+<ul>
+<li>Viscous inner loop: 7.7 µs/invocation at 1K, 22 µs at 3K, 52 µs at 7K.</li>
+<li>Elastic inner loop: essentially identical to viscous.</li>
+<li>Outlier inner loop: 0.9–4.4 µs across tiers.</li>
+</ul>
+<p>9f5 established ~10–30 µs fork-join overhead on this host. Viscous at 1K runs <em>below</em> the overhead floor; 3K is approximately at parity; only 7K is modestly above. Total inner-loop fork-joins per <code>nonrigid_register</code> call at default annealing: ≈1800 (≈800 viscous + ≈800 elastic + ≈200 outlier). At ~15 µs overhead × 1800 joins ≈ 27 ms of pure scheduling overhead — larger than the entire 1K target workload (12.6 ms combined viscous+elastic) and comparable to the 3K workload (36.7 ms).</p>
+<p><strong>Structural finding: <code>InlierDetector::_smooth_inlier_weights</code> is dead code.</strong> The function is declared in the header and defined in the .cpp, but is <em>never invoked</em> from <code>InlierDetector::update()</code> or anywhere else. It contributes 0.0% to wall-clock because it never runs. This should be noted but does not change the bdt decision; the other three loops at 7.73% combined already fail the gate.</p>
+<p><strong>Narrower-scope analysis:</strong> Is there any subset of the four loops that could pay off?</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Max share</th>
+<th>Upper-bound speedup</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All 4 loops</td>
+<td>7.73%</td>
+<td>1.084×</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>Viscous only</td>
+<td>3.81%</td>
+<td>1.040×</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>Elastic only</td>
+<td>3.80%</td>
+<td>1.040×</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>Viscous + elastic</td>
+<td>7.61%</td>
+<td>1.082×</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>Outlier only</td>
+<td>0.12%</td>
+<td>1.001×</td>
+<td>FAIL</td>
+</tr>
+</tbody>
+</table>
+<p>No narrower scope rescues the gate. Every subset fails by wide margin.</p>
+<p><strong>Action per D4 protocol:</strong> Bead <code>meshmonk-modernization-bdt</code> closed (code never written — pre-triage preempted implementation). No stash entry for bdt OpenMP code; only a throwaway stash for the pre-triage <code>std::chrono</code> instrumentation remains at <code>stash@{0}</code> (9f5 OpenMP shifted to <code>stash@{1}</code>, 6a5 hoist to <code>stash@{2}</code>).</p>
+<p><strong>Follow-ups flagged (not part of this ADR, separate beads if pursued):</strong></p>
+<ol>
+<li><strong>Dead-code removal for <code>InlierDetector::_smooth_inlier_weights</code></strong> — no caller anywhere in the codebase.</li>
+<li><strong>~92% of nonrigid wall-clock at 7K is outside the bdt target set.</strong> That time is spent in: <code>CorrespondenceFilter::update</code> (k-NN via NeighbourFinder — already measured in 9f5 pre-triage at 26–37% share), <code>InlierDetector::update</code> distance loop, Eigen per-row operations in <code>_update_viscously</code>'s force-field setup (lines 141–148, which precede the timed inner loop), and <code>_apply_transformation</code>. Future perf work should pre-triage these before assuming OpenMP is the right tool; 9f5 demonstrated that fine-grained parallelism on short-lived invocations does not amortize.</li>
+</ol>
+<p><strong>Deferred for future revisit:</strong> If the D1 high-end tier gains a real 50K-vertex benchmark mesh, re-measure the smoothing shares. At 50K vertices, viscous/elastic per-invocation work would be ~370 µs (7.3× 7K cost) — well above fork-join overhead. But the <em>share</em> of total nonrigid time depends on how the correspondence filter scales; the shares could stay low even at 50K. Revisit only after the 50K mesh exists and the overall nonrigid wall-clock profile at that size is known.</p>
+<hr />
+<h3 id="d4-track-summary-2026-04-22">D4 Track Summary (2026-04-22)</h3>
+<ul>
+<li><strong>Three beads attempted, zero merged:</strong> <code>6a5</code> (allocation hoist), <code>9f5</code> (OpenMP on NeighbourFinder), <code>bdt</code> (OpenMP on smoothing/viscoelastic loops). See the three D4 Outcome sections above for per-bead detail.</li>
+<li><strong>Common structural reasons for closure:</strong> allocation-hoist wins shrink as compute grows faster than allocation with mesh size (6a5); fork-join overhead exceeds compute savings at fine-grained OpenMP invocation rates on benchmark-reachable meshes (9f5); Amdahl ceiling from the measured parallel share leaves the gate arithmetically unreachable before any code is written (bdt).</li>
+<li><strong>Pre-triage-first is the template:</strong> measure the parallelisable share (and per-invocation workload vs fork-join break-even) against the gate <em>before</em> writing optimization code. bdt applied this correctly and avoided wasted implementation effort. Future perf beads in this area should follow the same pattern.</li>
+<li><strong>The durable deliverable is the harness, not any optimization:</strong> <code>benchmarks/</code> bench files, <code>baseline.json</code>, the xdist guard, and OMP pinning all landed and stay. They provide the measurement infrastructure for the next engineer who works on MeshMonk performance — even if no optimization shipped from this track.</li>
+</ul>
+<hr />
+<h3 id="d5-omp_num_threads-is-the-only-public-thread-knob-for-v0x">D5: <code>OMP_NUM_THREADS</code> is the only public thread knob for v0.x</h3>
+<p><strong>Firmness: FLEXIBLE</strong></p>
+<p>Thread count is controlled via the standard <code>OMP_NUM_THREADS</code> environment variable. No Python-level knob (<code>n_threads=</code>, <code>set_num_threads()</code>) is added in this track.</p>
+<p><strong>Rationale:</strong></p>
+<p>Users who care about thread control know <code>OMP_NUM_THREADS</code>. Adding a Python surface means adding binding code, documentation, conflict resolution with the env var, and testing — none of which is justified until a user actually asks. YAGNI.</p>
+<p>If demand materializes (e.g. web-worker contexts where env vars are awkward), we can add <code>meshmonk.set_num_threads(n)</code> as a thin wrapper over <code>omp_set_num_threads()</code> in a follow-up bead. Backward compatible.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OMP_NUM_THREADS only (chosen)</strong></td>
+<td>• Zero added surface<br>• Standard convention</td>
+<td>• Users unfamiliar with OpenMP may not know to set it</td>
+</tr>
+<tr>
+<td>Add <code>meshmonk.set_num_threads()</code></td>
+<td>• Discoverable</td>
+<td>• Unjustified complexity until demand</td>
+</tr>
+<tr>
+<td>Per-call <code>n_threads=</code> kwarg</td>
+<td>• Most flexible</td>
+<td>• Threads through every register function; API bloat</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong></p>
+<ul>
+<li>A user explicitly requests per-call or library-level thread control (then we add a thin wrapper).</li>
+<li>We end up in a context where env vars don't work (rare for a library; flag if encountered).</li>
+</ul>
+<hr />
+<h3 id="d6-benchmark-baseline-json-is-committed-pr-gated-refresh">D6: Benchmark baseline JSON is committed, PR-gated refresh</h3>
+<p><strong>Firmness: FLEXIBLE</strong></p>
+<p><code>benchmarks/baseline.json</code> lives in the repo, captures the current harness results, and only updates via an explicit PR that re-runs the harness and commits the new JSON. No auto-refresh on green builds.</p>
+<p><strong>Rationale:</strong></p>
+<p>A drifting baseline is a useless regression gate. Forcing explicit refresh gives the person updating it a chance to explain <em>why</em> the baseline is moving (new hardware, intentional optimization, legitimate regression being accepted).</p>
+<p>The baseline is tied to the CI runner profile (a specific GitHub Actions image). Documented in <code>benchmarks/README.md</code>. Local runs won't match the baseline — that's fine; local is for iteration, CI is for regression detection.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Committed JSON, PR-gated refresh (chosen)</strong></td>
+<td>• Baseline is auditable<br>• Forces intentional updates</td>
+<td>• Mild PR friction on legitimate refreshes</td>
+</tr>
+<tr>
+<td>Auto-update on green main</td>
+<td>• Zero friction</td>
+<td>• Baseline drifts; gate becomes meaningless</td>
+</tr>
+<tr>
+<td>External benchmark service (asv, Airspeed Velocity)</td>
+<td>• History UI, more insight</td>
+<td>• Heavier ops burden<br>• Overkill for 4 scenarios</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong></p>
+<ul>
+<li>We outgrow 4-scenario coverage and want per-commit history — then migrate to asv.</li>
+</ul>
+<hr />
+<h3 id="d7-no-scope-creep-algorithmic-or-api-changes-belong-elsewhere">D7: No scope creep — algorithmic or API changes belong elsewhere</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p>This track does not change the public API, does not alter algorithms, does not introduce new dependencies beyond OpenMP, and does not address docstring/type-hint/test-harness concerns (covered by separate beads <code>-hnf</code>, <code>-xvu</code>, <code>-h31</code>, <code>-0bs</code>, <code>-ald</code>, <code>-d3q</code>, <code>-gw1</code>, <code>-4x4</code>).</p>
+<p><strong>Rationale:</strong></p>
+<p>The four perf beads are cohesive precisely because they share the measurement methodology and OpenMP toolchain shift. Bundling unrelated polish would dilute the review surface and blur the merge gate criteria. Each of the other 8 beads can be sent through their own pipeline once this track lands and baseline numbers exist.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Perf-only scope (chosen)</strong></td>
+<td>• Clean merge gates<br>• Focused review</td>
+<td>• Temptation to sneak in small fixes must be resisted</td>
+</tr>
+<tr>
+<td>Bundle with API polish (hnf/xvu/h31)</td>
+<td>• Fewer PRs</td>
+<td>• Mixes "measurable perf" with "judgment-call API" review lenses</td>
+</tr>
+<tr>
+<td>Bundle with C++ test harness (0bs)</td>
+<td>• Some overlap (CMake changes)</td>
+<td>• 0bs has different acceptance criteria (test coverage, not speedup)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong></p>
+<ul>
+<li>A discovered bug in the hot paths requires an algorithmic fix before parallelization is safe — then that fix lands first, separately, and this track rebases on it.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="https://github.com/jsnyde0/meshmonk/blob/main/history/2026-04-21-perf-track-design.md">Perf track design doc</a> — implementation details</li>
+<li><a href="../ADR-001-meshmonk-modernization/">ADR-001 meshmonk-modernization</a> — parent strategic ADR; D1 (C++20), D5 (CMake + scikit-build-core) both relevant here</li>
+<li>Beads: <code>meshmonk-modernization-44m</code>, <code>-9f5</code>, <code>-6a5</code>, <code>-bdt</code></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

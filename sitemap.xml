@@ -2,54 +2,118 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/cli/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/gotchas/</loc>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/migration-from-matlab/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/quickstart/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/v0.0-release-notes/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/v0.0-reproducibility-check/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/verification-audit-2026-11-28/</loc>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/api/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/api/errors/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/api/nonrigid/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/api/pyramid/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/api/rigid/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/api/types/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
     </url>
     <url>
          <loc>https://jsnyde0.github.io/meshmonk/decisions/ADR-001-meshmonk-modernization/</loc>
-         <lastmod>2026-04-20</lastmod>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/decisions/ADR-002-perf-track/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/decisions/ADR-003-api-polish/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/decisions/ADR-004-profiling/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/decisions/ADR-005-neighbourfinder-openmp/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/decisions/ADR-006-neighbourfinder-profiling/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/decisions/ADR-007-neighbourfinder-caching/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/perf/hotspot-profile-20260423-0e3072f/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/perf/hotspot-profile-20260424-07e11cf-precache/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/perf/hotspot-profile-20260424-729-postcache/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/perf/neighbourfinder-breakdown-20260423-239b4cb/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/perf/neighbourfinder-build-kdtree-20260424-zar/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/perf/neighbourfinder-build-kdtree-20261128-1f8/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/perf/neighbourfinder-caching-20260424/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://jsnyde0.github.io/meshmonk/perf/simd-batch-query-feasibility-20261128-yln/</loc>
+         <lastmod>2026-11-28</lastmod>
     </url>
 </urlset>

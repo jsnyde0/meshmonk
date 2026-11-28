@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -262,6 +262,25 @@
     
   
   CLI Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../gotchas/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Gotchas
 
       </a>
     </li>
@@ -568,6 +587,39 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked Example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#return-value-nonrigidregresult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Return Value — NonrigidRegResult
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-pitfalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Pitfalls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#meshmonk.nonrigid_register" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -751,6 +803,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../gotchas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gotchas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../decisions/ADR-001-meshmonk-modernization/" class="md-nav__link">
         
   
@@ -792,6 +871,82 @@
 
 
 <h1 id="nonrigid-registration">Nonrigid Registration</h1>
+<p>Nonrigid (viscoelastic) registration deforms the floating mesh vertex-by-vertex to
+match the target surface. It models the floating mesh as a viscoelastic material:
+viscous smoothing reduces high-frequency noise early in the solve, elastic regularisation
+preserves shape integrity later. Use it when the two meshes share topology but differ
+in surface shape — for example, different facial expressions or body poses.</p>
+<p>For large shape differences or meshes that are not pre-aligned, prefer <code>pyramid_register</code>,
+which runs nonrigid registration at multiple resolutions and is more robust to local minima.
+Pass <code>rigid_params={}</code> to run rigid pre-alignment automatically before the nonrigid solve.</p>
+<hr />
+<h2 id="worked-example">Worked Example</h2>
+<pre><code class="language-python">import meshmonk
+
+# With rigid pre-alignment (recommended when meshes are not already roughly aligned)
+result = meshmonk.nonrigid_register(
+    floating=&quot;Template.obj&quot;,
+    target=&quot;demoFace.obj&quot;,
+    rigid_params={&quot;num_iterations&quot;: 40},   # rigid pre-align, then go nonrigid
+    num_iterations=100,
+    transform_sigma=3.0,
+)
+
+# Inspect the result
+print(result.aligned_vertices.shape)       # (N, 3) float32 — deformed positions
+print(result.displacement_field.shape)     # (N, 3) float32 — per-vertex displacement
+print(result.final_inlier_weights.shape)   # (N,)   float32 — convergence quality
+print(result.iterations_run)              # int
+
+# Vertices with low inlier weight had poor correspondences at convergence
+import numpy as np
+low_quality = np.where(result.final_inlier_weights &lt; 0.5)[0]
+print(f&quot;{len(low_quality)} vertices had low inlier weight&quot;)
+</code></pre>
+<hr />
+<h2 id="return-value-nonrigidregresult">Return Value — <code>NonrigidRegResult</code></h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Shape / Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aligned_features</code></td>
+<td><code>(N, 6)</code> float32</td>
+<td>Deformed floating-mesh feature matrix. Columns 0–2 are positions, columns 3–5 are normals.</td>
+</tr>
+<tr>
+<td><code>aligned_vertices</code></td>
+<td><code>(N, 3)</code> float32</td>
+<td>Shorthand property — <code>aligned_features[:, :3]</code>.</td>
+</tr>
+<tr>
+<td><code>displacement_field</code></td>
+<td><code>(N, 3)</code> float32</td>
+<td>Per-vertex displacement from the original (pre-registration) floating positions. Add to original vertices to recover aligned positions.</td>
+</tr>
+<tr>
+<td><code>final_inlier_weights</code></td>
+<td><code>(N,)</code> float32</td>
+<td>Per-vertex inlier weights at convergence. Values near 1.0 indicate reliable correspondences; values near 0.0 indicate outlier vertices.</td>
+</tr>
+<tr>
+<td><code>iterations_run</code></td>
+<td><code>int</code></td>
+<td>Number of nonrigid iterations performed.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="common-pitfalls">Common Pitfalls</h2>
+<p>See <a href="../../gotchas/">Gotchas</a> for issues that affect all registration methods, including
+float32 requirements, face dtype, flag semantics, and what <code>final_inlier_weights</code> near
+zero means in practice.</p>
+<hr />
 
 
 <div class="doc doc-object doc-function">
@@ -806,10 +961,11 @@
     <div class="doc doc-contents first">
 
         <p>Run nonrigid (viscoelastic) mesh registration.</p>
-<p>Accepts the same two call patterns as rigid_register().</p>
+<p>Accepts the same two call patterns and **kwargs as rigid_register; see
+that docstring for the full parameter table.</p>
 <h4 id="meshmonk.nonrigid_register--parameters">Parameters</h4>
-<p>rigid_params:
-    Optional dict of kwargs passed to rigid_register() for rigid pre-alignment.
+<p>rigid_params : RigidKwargs | None
+    Optional RigidKwargs dict passed to rigid_register() for rigid pre-alignment.
     Pass <code>{}</code> to run rigid pre-alignment with defaults, or a dict with overrides
     such as <code>{'num_iterations': 40}</code>.  <code>None</code> (default) skips pre-alignment.</p>
 <h4 id="meshmonk.nonrigid_register--returns">Returns</h4>
@@ -884,10 +1040,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

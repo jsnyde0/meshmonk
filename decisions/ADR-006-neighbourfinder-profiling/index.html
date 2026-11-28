@@ -1,0 +1,998 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://jsnyde0.github.io/meshmonk/decisions/ADR-006-neighbourfinder-profiling/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>ADR-006: NeighbourFinder Line-Level Profiling - MeshMonk</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adr-006-neighbourfinder-line-level-profiling" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="MeshMonk" class="md-header__button md-logo" aria-label="MeshMonk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MeshMonk
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ADR-006: NeighbourFinder Line-Level Profiling
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jsnyde0/meshmonk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jsnyde0/meshmonk
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../quickstart/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Quickstart
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../cli/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  CLI Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../gotchas/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Gotchas
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../ADR-001-meshmonk-modernization/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Decisions
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="MeshMonk" class="md-nav__button md-logo" aria-label="MeshMonk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MeshMonk
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jsnyde0/meshmonk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jsnyde0/meshmonk
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/rigid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rigid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/nonrigid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nonrigid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pyramid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pyramid registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gotchas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gotchas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ADR-001-meshmonk-modernization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="adr-006-neighbourfinder-line-level-profiling">ADR-006: NeighbourFinder Line-Level Profiling</h1>
+<p><strong>Status:</strong> Accepted
+<strong>Date:</strong> 2026-04-23
+<strong>Design:</strong> <a href="https://github.com/jsnyde0/meshmonk/blob/main/history/2026-04-23-neighbourfinder-profiling-design.md">NeighbourFinder profiling design doc</a>
+<strong>Parent:</strong> <a href="../ADR-004-profiling/">ADR-004 profiling infrastructure</a>
+<strong>Related:</strong> <a href="../ADR-005-neighbourfinder-openmp/">ADR-005 NeighbourFinder OpenMP</a> (superseded — not implemented)
+<strong>Evidence:</strong> <a href="../../perf/neighbourfinder-breakdown-20260423-239b4cb/">NeighbourFinder breakdown 20260423</a></p>
+<h2 id="outcome">Outcome</h2>
+<p><code>tree_query</code> (<code>_kdTree-&gt;index-&gt;findNeighbors</code>) is the dominant cost inside
+<code>NeighbourFinder::update()</code>. At 100K nonrigid it accounts for ~15% of
+registration wall-time (the <code>NeighbourFinder::update</code> share); all other
+per-vertex sub-buckets (<code>buffer_alloc</code>, <code>query_setup</code>, <code>result_copy</code>) are
+below the 5× noise floor (UNRELIABLE per ADR-004 D2) and have been removed
+from instrumentation.</p>
+<p><strong>Recommended next bead:</strong> neighbour caching across ICP iterations (#1 in
+the 5jf decision tree). The <code>NeighbourFinder::tree_query</code> ScopedTimer
+retained in the code provides a direct before/after signal for that
+investigation.</p>
+<hr />
+<h2 id="context">Context</h2>
+<p>ADR-005 (OpenMP parallelization) was closed without implementation — prior
+bead <code>9f5</code> measured a regression (0.93–0.99×) at 7K. Before committing to
+any further optimization, we needed to know WHERE inside
+<code>NeighbourFinder::update()</code> the cost lives. The four candidate buckets were:
+<code>buffer_alloc</code>, <code>query_setup</code>, <code>tree_query</code>, <code>result_copy</code>.</p>
+<p>This bead added per-bucket <code>ScopedTimer</code> instrumentation, ran at 100K
+nonrigid (5 measured repetitions, 1 warmup, median across reps), and
+established that <code>tree_query</code> dominates while the other three buckets are
+below the noise floor.</p>
+<hr />
+<h2 id="decisions">Decisions</h2>
+<h3 id="d1-raii-scope-bracketing-for-each-cost-bucket">D1: RAII scope bracketing for each cost bucket</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p>Each instrumented cost bucket uses a nested <code>{}</code> scope to trigger RAII
+destruction at the right point. Explicit destructor calls (<code>_t.~ScopedTimer()</code>)
+are not used — they produce undefined behavior after the destructor runs.</p>
+<p><strong>Rationale:</strong> Correct C++. The scoped pattern matches existing usage
+throughout the codebase (ADR-004 D2 naming convention). Investigation
+complete: three of the four scopes have now been removed (see D4); only
+<code>tree_query</code> remains.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RAII scope brackets (chosen)</strong></td>
+<td>Correct C++, matches existing pattern</td>
+<td>Requires hoisting declarations above scope boundaries</td>
+</tr>
+<tr>
+<td>Explicit destructor call</td>
+<td>No variable hoisting needed</td>
+<td>UB after first call; reader confusion</td>
+</tr>
+<tr>
+<td>Timestamp pairs</td>
+<td>No object lifetime concern</td>
+<td>More boilerplate; doesn't match existing infrastructure</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong> A change to the <code>ScopedTimer</code> API that
+provides a manual <code>.stop()</code> method with correct semantics. Until then, scope
+brackets are the right tool.</p>
+<hr />
+<h3 id="d2-hoist-buffer-declarations-above-the-loop">D2: Hoist buffer declarations above the loop</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p><code>queriedFeature</code>, <code>neighbourIndices</code>, <code>neighbourSquaredDistances</code>, and
+<code>knnResultSet</code> are declared before the <code>for</code> loop. <code>resize()</code> and
+reinitialization happen inside the loop on each iteration. After iteration 0,
+<code>resize()</code> is a no-op (vectors stay at target capacity).</p>
+<p><strong>Rationale:</strong> Separates first-allocation cost (amortized over the loop) from
+per-iteration work (what the scope timers measure). Without hoisting, the
+<code>buffer_alloc</code> scope would capture both heap allocation (first iteration) and
+a capacity check (all subsequent iterations) — making the first-rep
+measurement an outlier and per-iteration numbers misleading. The hoist is a
+positive structural change regardless of instrumentation: it documents that
+the allocations are one-time.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hoist above loop (chosen)</strong></td>
+<td>Clean first-alloc vs. per-iter separation</td>
+<td>Declarations further from use</td>
+</tr>
+<tr>
+<td>In-loop declaration</td>
+<td>Declarations near use</td>
+<td>Conflates first-alloc cost with per-iter cost in profiling</td>
+</tr>
+<tr>
+<td><code>thread_local</code> pre-sized buffers</td>
+<td>Zero alloc every call</td>
+<td><code>KNNResultSet</code> must be reinit'd each query anyway; added lifecycle complexity</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong> A future refactor that moves the loop body
+into a lambda or separate function, at which point the hoist may move back
+inside the function scope naturally.</p>
+<hr />
+<h3 id="d3-run-at-100k-nonrigid-only">D3: Run at 100K nonrigid only</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p>The profiling investigation runs one nonrigid registration at 100K with
+≥5 measured repetitions (1 warmup discarded), median across reps. No
+multi-tier scaling fit is attempted for this investigation.</p>
+<p><strong>Rationale:</strong> The goal is to identify which bucket dominates — visible at the
+tier where <code>NeighbourFinder</code> is measurably hot. Multi-tier runs are needed for
+scaling-exponent fits, but the sub-bucket investigation has a single binary
+question (which bucket?), not a scaling question. Running all three tiers
+would triple the investigation time with no new information. The 100K tier
+produces &gt;5 million per-bucket invocations, well above the noise floor.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>100K nonrigid only (chosen)</strong></td>
+<td>Fast; sufficient invocations for noise floor</td>
+<td>No scaling exponent for sub-buckets</td>
+</tr>
+<tr>
+<td>All three tiers (1K/10K/100K)</td>
+<td>Full scaling picture</td>
+<td>3× longer; scaling question is not the purpose of this investigation</td>
+</tr>
+<tr>
+<td>10K only</td>
+<td>Faster</td>
+<td>Fewer invocations; sub-bucket shares may differ from production scale</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong> A follow-up investigation that specifically
+asks HOW sub-bucket costs scale with n (e.g., to distinguish O(n) vs O(n log n)
+allocation patterns). At that point, re-enable multi-tier runs.</p>
+<hr />
+<h3 id="d4-remove-per-vertex-sub-function-scopedtimer-labels-after-investigation">D4: Remove per-vertex sub-function ScopedTimer labels after investigation</h3>
+<p><strong>Firmness: FIRM</strong></p>
+<p>Sub-function <code>ScopedTimer</code> labels inside per-vertex loops (e.g.
+<code>NeighbourFinder::buffer_alloc</code>, <code>NeighbourFinder::query_setup</code>,
+<code>NeighbourFinder::result_copy</code>) must be removed once the investigation that
+added them is complete, unless they are gated behind a separate verbose build
+flag (e.g. <code>-DMESHMONK_PROFILING_VERBOSE=ON</code>).</p>
+<p><strong>Rationale:</strong> The <code>MESHMONK_PROFILING=ON</code> build is a shared artifact used
+by all profiling investigations — not a per-bead sandbox. Per-vertex
+instrumentation inside loops with 100K+ iterations adds significant timer
+overhead:</p>
+<ul>
+<li>4 sub-labels × 100K vertices × 403 <code>NeighbourFinder</code> calls ≈ 161.2M
+  <code>ScopedTimer</code> constructions per run.</li>
+<li>At 32–35 ns per construction, that is ~5.1–5.6 s of pure overhead per run.</li>
+<li>This contaminates the <code>NeighbourFinder::update</code> share measurement and
+  inflates every label that nests inside it (e.g.
+  <code>SymmetricCorrespondenceFilter::update</code>).</li>
+</ul>
+<p>After removing the three noise-floor scopes and retaining only <code>tree_query</code>,
+the overhead drops to ~40.3M constructions (~1.4 s), isolated to the one
+label that is actually measurable.</p>
+<p><strong>Alternatives considered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Remove after investigation (chosen)</strong></td>
+<td>Zero ongoing overhead; clean shared build</td>
+<td>Instrumentation must be re-added if the question recurs</td>
+</tr>
+<tr>
+<td>Keep all four sub-labels permanently</td>
+<td>No re-add cost</td>
+<td>~5s overhead per run contaminates every future investigation</td>
+</tr>
+<tr>
+<td>Gate behind <code>-DMESHMONK_PROFILING_VERBOSE=ON</code></td>
+<td>Keeps code; opt-in overhead</td>
+<td>Added CMake complexity; not yet needed — remove first, add gate only if question recurs</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What would invalidate this:</strong> A future investigation that again needs
+sub-bucket breakdown inside a per-vertex loop. At that point, gate the labels
+behind a <code>-DMESHMONK_PROFILING_VERBOSE=ON</code> flag rather than adding them
+unconditionally.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
