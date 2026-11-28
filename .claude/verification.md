@@ -1,6 +1,6 @@
 # Verification inventory — meshmonk
 
-Canonical per-repo inventory of verification mechanisms, rungs of reach, and fit profiles. Successor to `.claude/harness.md` (seeded 2026-08-09, dotpi-aut6.8); rewritten 2026-11-28 from `docs/verification-audit-2026-11-28.md` (mm-fr7). Times marked "loaded" were measured on a shared host (load ~34) and run 3-5x above an idle machine.
+Canonical per-repo inventory of verification mechanisms, rungs of reach, and fit profiles. Successor to the earlier harness inventory (seeded 2026-08-09, dotpi-aut6.8); rewritten 2026-11-28 from `docs/verification-audit-2026-11-28.md` (mm-fr7). Times marked "loaded" were measured on a shared host (load ~34) and run 3-5x above an idle machine.
 
 ## CI state
 
@@ -65,7 +65,18 @@ Cheapest first; what this repo has.
 
 ### Profiling-ON leg (mm-17k)
 
-<!-- FILL: command + measured result -->
+This leg covers the `ScopedTimer`/`g_profiler` path, which the default OFF build skips (8 tests). ADR-004 D3 holds: the default build and CI stay OFF. Build into a throwaway venv with a separate build dir:
+
+```bash
+uv venv -p 3.12 /tmp/mmprof
+CMAKE_BUILD_PARALLEL_LEVEL=4 VIRTUAL_ENV=/tmp/mmprof uv pip install ".[dev,io]" \
+  -Ccmake.define.MESHMONK_PROFILING=ON -Cbuild-dir=/tmp/mmprof/build
+/tmp/mmprof/bin/pytest tests/test_profiling_bindings_748_2.py tests/test_profiling_driver_748_4.py -rs
+```
+
+- Measured 2026-11-28 at 2baea86, loaded host: build 2m03s at -j4; tests **74 passed, 4 skipped in 4.8s**.
+- All 8 ON-only tests run and pass. The 4 skips are the mirror-image tests marked "only applies to OFF builds" (`test_profiling_bindings_748_2.py:160-175`). They are covered by the default gate.
+- Run the console-script `pytest` from the checkout, not `python -m pytest`, which would import the source `meshmonk/`.
 
 ### Sanitizer leg (mm-63v)
 
