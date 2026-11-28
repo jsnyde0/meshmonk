@@ -144,13 +144,21 @@ void NeighbourFinder<VecMatType>::rebuild_kdtree() {
 #ifdef MESHMONK_PROFILING
   auto _t_build = g_profiler.scoped("NeighbourFinder::build_kdtree");
 #endif
+  // # Invalidate first: if the allocation below throws (bad_alloc), the
+  // # flag must not claim a valid tree over a null pointer.
+  _kdTreeValid = false;
   if (_kdTree != NULL) {
     delete _kdTree;
     _kdTree = NULL;
   }
+  // # Unbound source (no set_source_points yet): nothing to index.
+  if (_inSourcePoints == NULL) {
+    return;
+  }
+  // # The adaptor constructor already calls buildIndex(); a second call
+  // # would rebuild the identical tree.
   _kdTree = new nanoflann::KDTreeEigenMatrixAdaptor<VecMatType>(
       *_inSourcePoints, _leafSize);
-  _kdTree->index->buildIndex();
   _kdTreeValid = true;
 }
 
@@ -198,6 +206,9 @@ template <typename VecMatType> void NeighbourFinder<VecMatType>::update() {
   // # matrix was rebound since the last build.
   if (!_kdTreeValid) {
     rebuild_kdtree();
+    if (!_kdTreeValid) {
+      return; // unbound source: no tree to query
+    }
   }
 
   // # Warm-start cache (ADR-007): cache is usable iff it was written by

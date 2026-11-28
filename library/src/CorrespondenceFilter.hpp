@@ -62,6 +62,7 @@ public:
   void rebind_target_input(const FeatureMat *const inTargetFeatures,
                            const VecDynFloat *const inTargetFlags);
   // Rebuilds the kd-tree on the bound target; call after its data mutated.
+  // No-op while no target is bound.
   void rebuild_target_index() { _neighbourFinder.rebuild_kdtree(); }
   void set_parameters(const size_t numNeighbours, const float flagThreshold);
   void set_affinity_normalization(const bool normalizeAffinity = true);
