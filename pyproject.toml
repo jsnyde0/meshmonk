@@ -60,3 +60,12 @@ archs = ["AMD64"]
 [[tool.cibuildwheel.overrides]]
 select = "cp312-*"
 environment = { SKBUILD_WHEEL_PY_API = "cp312" }
+
+[tool.ruff.lint.per-file-ignores]
+# ADR-007 D4: test-only re-exports of the neighbour-caching toggles
+"meshmonk/__init__.py" = ["F401"]
+# settings pinned before the import on purpose
+"profiling/run_profile.py" = ["E402"]
+"tests/test_cli.py" = ["E402"]
+"tests/test_e2e.py" = ["E402"]
+"tests/test_golden.py" = ["E402"]
