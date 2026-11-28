@@ -38,6 +38,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   features with non-empty faces. Covers the three `*_register` functions,
   `features_from_vertices`, and the `compute_normals`, `downsample_mesh` and
   `compute_nonrigid_transform` primitives (mm-jsp, mm-svi).
+- A face that repeats a vertex (e.g. `[3, 3, 4]`) no longer corrupts the heap
+  in `compute_normals`, `downsample_mesh`, `nonrigid_register` and
+  `pyramid_register`. Such zero-area faces are skipped when the internal mesh
+  is built; results equal those with the face removed (mm-svi.1).
 - `meshmonk demo --download` fetched nothing: the demo meshes were never
   attached to GitHub Releases. Each release now carries `Template.obj` and
   `demoFace.obj`, and their SHA-256 digests are pinned so a download is

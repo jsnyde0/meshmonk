@@ -315,6 +315,12 @@ void convert_matrices_to_mesh(const FeatureMat &inFeatures,
 
   // # Loop over the faces and add them all to the mesh
   for (size_t i = 0; i < numFaces; i++) {
+    // ## Skip zero-area faces that repeat a vertex: OpenMesh add_face with
+    // ## duplicate vertex handles corrupts the heap. Such a face has no area,
+    // ## so it contributes nothing to normals or neighbourhoods.
+    if (inFaces(i, 0) == inFaces(i, 1) || inFaces(i, 1) == inFaces(i, 2) ||
+        inFaces(i, 0) == inFaces(i, 2))
+      continue;
     // ## Make a list of the vertex handles belonging to this face
     std::vector<TriMesh::VertexHandle> faceVertexHandles;
     // ### Vertex 0

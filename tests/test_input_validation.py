@@ -562,3 +562,103 @@ class TestFaceIndexRange:
         for call in calls:
             with pytest.raises(meshmonk.MeshMonkError, match="DegenerateInput"):
                 call()
+
+
+class TestDecompositionFailureSurfaced:
+    """Finite but overflow-prone features raise a clear MeshMonkError, never NaN output (mm-2yw.2.1, upstream #16).
+
+    Only the rigid path builds the Horn Q matrix; nonrigid and pyramid reach it
+    only through ``rigid_params`` pre-alignment. Without pre-alignment those two
+    fail earlier and differently: InlierDetector clamps sigma to [0.1, 10]
+    (absolute units), so every weight is 0 and InsufficientInliers is raised.
+    A NaN aligned mesh cannot slip through either path, because the final
+    inlier pass gives NaN vertices weight NaN, which never counts as > 0.
+    """
+
+    @staticmethod
+    def _huge_pair(scale=1e18):
+        feat, faces, flags = _make_features(n=30)
+        floating = feat.copy()
+        floating[:, :3] *= np.float32(scale)
+        target = floating.copy()
+        target[:, :3] += np.float32(0.05 * scale)
+        return dict(
+            floating_features=floating,
+            target_features=target,
+            floating_faces=faces,
+            target_faces=faces,
+            floating_flags=flags,
+            target_flags=flags,
+        )
+
+    @pytest.mark.parametrize(
+        "register, kwargs",
+        [
+            (meshmonk.rigid_register, {}),
+            (meshmonk.nonrigid_register, {"rigid_params": {}}),
+            (meshmonk.pyramid_register, {"rigid_params": {}}),
+        ],
+        ids=["rigid", "nonrigid+prealign", "pyramid+prealign"],
+    )
+    def test_decomposition_failure_raises(self, register, kwargs):
+        with pytest.raises(meshmonk.MeshMonkError) as exc:
+            register(**self._huge_pair(), **kwargs)
+        assert exc.value.code == meshmonk.RegistrationError.DecompositionFailed
+
+    @pytest.mark.parametrize(
+        "register", [meshmonk.nonrigid_register, meshmonk.pyramid_register]
+    )
+    @pytest.mark.parametrize("scale", [1e10, 1e18])
+    def test_nonrigid_paths_raise_not_nan(self, register, scale):
+        try:
+            result = register(**self._huge_pair(scale))
+        except (meshmonk.MeshMonkError, ValueError):
+            return
+        assert np.isfinite(result.aligned_features).all()
+
+
+class TestRepeatedVertexFaces:
+    """A face that repeats a vertex is skipped, not fed to OpenMesh (mm-svi.1).
+
+    OpenMesh add_face with duplicate vertex handles corrupted the heap. Such a
+    face has zero area, so skipping it equals removing it from the input.
+    """
+
+    @staticmethod
+    def _mesh():
+        trimesh = pytest.importorskip("trimesh")
+        m = trimesh.creation.icosphere(subdivisions=2)
+        feat = meshmonk.features_from_vertices(
+            m.vertices.astype(np.float32), m.faces.astype(np.int32)
+        )
+        faces = np.asarray(m.faces, dtype=np.int32)
+        bad = np.vstack([faces, [[3, 3, 4], [5, 6, 5]]]).astype(np.int32)
+        return feat, faces, bad, np.ones(len(feat), dtype=np.float32)
+
+    def test_compute_normals_equals_dropping_the_face(self):
+        feat, faces, bad, _ = self._mesh()
+        pos = np.ascontiguousarray(feat[:, :3])
+        np.testing.assert_array_equal(
+            meshmonk.compute_normals(pos, bad), meshmonk.compute_normals(pos, faces)
+        )
+
+    def test_primitives_do_not_crash(self):
+        feat, _, bad, flags = self._mesh()
+        meshmonk.downsample_mesh(feat, bad, flags, downsample_ratio=0.5)
+        meshmonk.compute_nonrigid_transform(feat, feat, bad, flags, flags)
+
+    @pytest.mark.parametrize(
+        "register", [meshmonk.nonrigid_register, meshmonk.pyramid_register]
+    )
+    def test_register_does_not_crash(self, register):
+        feat, _, bad, flags = self._mesh()
+        result = register(
+            floating_features=feat,
+            target_features=feat,
+            floating_faces=bad,
+            target_faces=bad,
+            floating_flags=flags,
+            target_flags=flags,
+            num_iterations=8,
+        )
+        assert np.isfinite(result.aligned_features).all()
