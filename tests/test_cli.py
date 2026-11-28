@@ -35,13 +35,17 @@ MESHES_AVAILABLE = TEMPLATE_OBJ.exists() and DEMOFACE_OBJ.exists()
 # ---------------------------------------------------------------------------
 
 
-def test_cli_module_importable():
+def test_cli_module_importable(tmp_path):
     """cli.py is importable without triggering a trimesh import."""
     import subprocess
     import sys
 
     code = "import sys, meshmonk.cli; sys.exit('trimesh' in sys.modules)"
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    # cwd outside the checkout: python -c puts CWD on sys.path, and the source
+    # meshmonk/ (no compiled extension) would shadow the installed package.
+    r = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, cwd=tmp_path
+    )
     assert r.returncode == 0, r.stderr or "importing meshmonk.cli imported trimesh"
 
 
@@ -197,8 +201,11 @@ def test_rigid_e2e_prints_saved_message(runner, app, tmp_path):
 )
 def test_demo_download_flag_present(runner, app):
     """demo --download is a valid flag (even if URLs are placeholder)."""
+    import re
+
     result = runner.invoke(app, ["demo", "--help"])
-    assert "--download" in result.output
+    # rich may style help output (CI forces color), splitting the flag with ANSI codes
+    assert "--download" in re.sub(r"\x1b\[[0-9;]*m", "", result.output)
 
 
 class _FakeResponse:

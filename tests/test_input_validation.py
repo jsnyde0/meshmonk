@@ -236,16 +236,19 @@ np.testing.assert_array_equal(zero.aligned_features, three.aligned_features)
 """
 
     @pytest.mark.parametrize("kind", ["viscous", "elastic"])
-    def test_zero_start_matches_constant_schedule(self, kind):
+    def test_zero_start_matches_constant_schedule(self, kind, tmp_path):
         """start=0 behaves as no annealing (== start=end), finite, and terminates."""
         import subprocess
         import sys
 
+        # cwd outside the checkout so the source meshmonk/ cannot shadow the
+        # installed package (python -c puts CWD on sys.path)
         proc = subprocess.run(
             [sys.executable, "-c", self._SCRIPT, kind],
             capture_output=True,
             text=True,
             timeout=60,
+            cwd=tmp_path,
         )
         assert proc.returncode == 0, proc.stderr[-2000:]
 
