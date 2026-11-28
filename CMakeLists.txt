@@ -63,17 +63,45 @@ if(MSVC)
 endif()
 install(TARGETS _meshmonk_core LIBRARY DESTINATION meshmonk)
 
+# --- Warnings (meshmonk sources only; vendored targets untouched) ---
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(meshmonk_lib PRIVATE -Wall -Wextra)
+  target_compile_options(_meshmonk_core PRIVATE -Wall -Wextra)
+endif()
+
+# --- Sanitizers (opt-in leg, e.g. -DMESHMONK_SANITIZE=address,undefined) ---
+# Empty by default, so the default build is unchanged. The command that runs the
+# suite under ASan is in .claude/verification.md.
+set(MESHMONK_SANITIZE
+    ""
+    CACHE STRING "Comma-separated -fsanitize= list for meshmonk targets")
+if(MESHMONK_SANITIZE)
+  if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    message(FATAL_ERROR "MESHMONK_SANITIZE needs GCC or Clang")
+  endif()
+  foreach(tgt meshmonk_lib _meshmonk_core)
+    target_compile_options(
+      ${tgt} PRIVATE -fsanitize=${MESHMONK_SANITIZE} -fno-omit-frame-pointer
+                     -fno-sanitize-recover=all)
+    target_link_options(${tgt} PRIVATE -fsanitize=${MESHMONK_SANITIZE})
+  endforeach()
+endif()
+
 # --- Type stubs (PEP 561) ---
-nanobind_add_stub(
-  _meshmonk_core_stub
-  INCLUDE_PRIVATE
-  MODULE
-  _meshmonk_core
-  OUTPUT
-  meshmonk/_meshmonk_core.pyi
-  PYTHON_PATH
-  $<TARGET_FILE_DIR:_meshmonk_core>
-  DEPENDS
-  _meshmonk_core
-  MARKER_FILE
-  meshmonk/py.typed)
+# Stub generation imports the built module, which an ASan build cannot do
+# without LD_PRELOAD; sanitizer builds keep the tracked stub.
+if(NOT MESHMONK_SANITIZE)
+  nanobind_add_stub(
+    _meshmonk_core_stub
+    INCLUDE_PRIVATE
+    MODULE
+    _meshmonk_core
+    OUTPUT
+    meshmonk/_meshmonk_core.pyi
+    PYTHON_PATH
+    $<TARGET_FILE_DIR:_meshmonk_core>
+    DEPENDS
+    _meshmonk_core
+    MARKER_FILE
+    meshmonk/py.typed)
+endif()
