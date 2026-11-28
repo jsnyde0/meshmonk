@@ -84,49 +84,50 @@ void CorrespondenceFilter::_update_affinity() {
   // ## second set.
   size_t i = 0;
   size_t j = 0;
-{
+  {
 #ifdef MESHMONK_PROFILING
-  auto _t_loop = g_profiler.scoped("CorrespondenceFilter::affinity_triplet_loop");
+    auto _t_loop =
+        g_profiler.scoped("CorrespondenceFilter::affinity_triplet_loop");
 #endif
-  Vec3Float floatingNormal = Vec3Float::Zero();
-  Vec3Float targetNormal = Vec3Float::Zero();
-  unsigned int counter = 0;
-  for (; i < _numFloatingElements; i++) {
-    floatingNormal = _inFloatingFeatures->row(i).tail(3);
-    // ### Loop over each found neighbour
-    for (j = 0; j < _numNeighbours; j++) {
-      // ### Get index of neighbour and squared distance to it
-      const int neighbourIndex = neighbourIndices(i, j);
-      float distanceSquared = neighbourSquaredDistances(i, j);
+    Vec3Float floatingNormal = Vec3Float::Zero();
+    Vec3Float targetNormal = Vec3Float::Zero();
+    unsigned int counter = 0;
+    for (; i < _numFloatingElements; i++) {
+      floatingNormal = _inFloatingFeatures->row(i).tail(3);
+      // ### Loop over each found neighbour
+      for (j = 0; j < _numNeighbours; j++) {
+        // ### Get index of neighbour and squared distance to it
+        const int neighbourIndex = neighbourIndices(i, j);
+        float distanceSquared = neighbourSquaredDistances(i, j);
 
-      // ### For numerical stability, check if the distance is very small
-      const float eps1 = 0.000001f;
-      if (distanceSquared < eps1) {
-        distanceSquared = eps1;
+        // ### For numerical stability, check if the distance is very small
+        const float eps1 = 0.000001f;
+        if (distanceSquared < eps1) {
+          distanceSquared = eps1;
+        }
+
+        // ### Compute the affinity element as 1/distance*distance
+        float affinityElement = 1.0f / distanceSquared;
+
+        // ### Incorporate the orientation
+        targetNormal = _inTargetFeatures->row(neighbourIndex).tail(3);
+        float dotProduct = floatingNormal.dot(targetNormal);
+        float orientationWeight = dotProduct / 2.0f + 0.5f;
+        affinityElement *= orientationWeight;
+
+        // ### Check for numerical stability (the affinity elements will be
+        // ### normalized later, so dividing by a sum of tiny elements might
+        // ### go wrong.
+        const float eps2 = 0.0001f;
+        if (affinityElement < eps2) {
+          affinityElement = eps2;
+        }
+
+        // ### Write result to the affinity triplet list
+        affinityElements[counter] = Triplet(i, neighbourIndex, affinityElement);
+        counter++;
       }
-
-      // ### Compute the affinity element as 1/distance*distance
-      float affinityElement = 1.0f / distanceSquared;
-
-      // ### Incorporate the orientation
-      targetNormal = _inTargetFeatures->row(neighbourIndex).tail(3);
-      float dotProduct = floatingNormal.dot(targetNormal);
-      float orientationWeight = dotProduct / 2.0f + 0.5f;
-      affinityElement *= orientationWeight;
-
-      // ### Check for numerical stability (the affinity elements will be
-      // ### normalized later, so dividing by a sum of tiny elements might
-      // ### go wrong.
-      const float eps2 = 0.0001f;
-      if (affinityElement < eps2) {
-        affinityElement = eps2;
-      }
-
-      // ### Write result to the affinity triplet list
-      affinityElements[counter] = Triplet(i, neighbourIndex, affinityElement);
-      counter++;
     }
-  }
   } // end triplet-loop profiling scope
   // ## Construct the sparse matrix with the computed element list
   {
@@ -157,7 +158,8 @@ void CorrespondenceFilter::update() {
 
   if (_ioCorrespondingFeatures != NULL) {
 #ifdef MESHMONK_PROFILING
-    auto _t_corr = g_profiler.scoped("CorrespondenceFilter::affinity_to_correspondences");
+    auto _t_corr =
+        g_profiler.scoped("CorrespondenceFilter::affinity_to_correspondences");
 #endif
     // # Use the affinity weights to determine corresponding features and flags.
     if (_normalizeAffinity) {

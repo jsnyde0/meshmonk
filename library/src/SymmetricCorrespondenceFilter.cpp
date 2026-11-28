@@ -88,7 +88,8 @@ void SymmetricCorrespondenceFilter::_update_push_and_pull() {
 #ifdef MESHMONK_PROFILING
     auto _t_fuse = g_profiler.scoped("SymCorr::fuse_affinities");
 #endif
-    fuse_affinities(_affinity, pullAffinity); // helper to combine affinity matrices
+    fuse_affinities(_affinity,
+                    pullAffinity); // helper to combine affinity matrices
   }
 
 } // end _update_push_and_pull()
