@@ -41,13 +41,19 @@ def test_demo_copy_matches_data(name):
 @pytest.mark.parametrize("script", DEMOS)
 def test_demo_script_runs(script, tmp_path):
     pytest.importorskip("matplotlib")  # demo plots; absent from minimal test envs
-    env = {**os.environ, "MPLBACKEND": "Agg", "MESHMONK_DEMO_OUT": str(tmp_path)}
+    env = {
+        **os.environ,
+        "MPLBACKEND": "Agg",
+        "MESHMONK_DEMO_OUT": str(tmp_path),
+        "PYTHONIOENCODING": "utf-8",  # demos print non-ASCII; Windows pipes default to cp1252
+    }
     proc = subprocess.run(
         [sys.executable, str(DEMO / script)],
         cwd=tmp_path,
         env=env,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=600,
     )
     assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]

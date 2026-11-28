@@ -1,0 +1,3 @@
+# Mesh and landmark data are byte-exact (cli.py pins SHA-256 digests): never convert line endings
+*.obj -text
+*.csv -text
