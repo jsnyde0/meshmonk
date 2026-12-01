@@ -82,3 +82,11 @@ bd close <id>         # Complete work
 - NEVER say "ready to push when you are" - YOU must push
 - If push fails, resolve and retry until it succeeds
 <!-- END BEADS INTEGRATION -->
+
+## Build & Test
+
+Verification inventory, rungs and fit profiles: `.claude/verification.md`. Gate command (needs `uv sync --extra dev --extra io` once):
+
+```bash
+uv run pytest tests/ -q --ignore=tests/test_golden.py && uv run pytest tests/test_golden.py -v -m "not advisory"
+```
