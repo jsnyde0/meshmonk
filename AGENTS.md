@@ -65,3 +65,7 @@ Verification inventory, rungs and fit profiles: `.claude/verification.md`. Gate 
 ```bash
 uv run pytest tests/ -q --ignore=tests/test_golden.py && uv run pytest tests/test_golden.py -v -m "not advisory"
 ```
+
+## Publishing pushes
+
+A push to `main` publishes: CI's `deploy-docs` job (`.github/workflows/ci.yml`) deploys the docs site to GitHub Pages. A `v*` tag push runs `release.yml`. Both need the human's explicit ask. Pushes to other branches only run CI.
