@@ -1,15 +1,23 @@
 name: Nightly benchmarks
 
+# Compares this ref with origin/main, both built and run in the same job, so the
+# runner image and hardware cancel out (ADR-002 D6).
 on:
   schedule:
-    # Run at 06:00 UTC every day
+    # Run at 06:00 UTC every day. main is then compared with itself: this checks
+    # that the gate works and how noisy it is, not that main is still fast.
     - cron: "0 6 * * *"
-  workflow_dispatch:
-    inputs:
-      refresh_baseline:
-        description: "Refresh baseline.json and open a PR (ADR D6 — requires review)"
-        type: boolean
-        default: false
+  # A branch is compared before it lands; this is where regressions are caught.
+  push:
+    branches-ignore: ["main"]
+    paths:
+      - "library/**"
+      - "bindings/**"
+      - "benchmarks/**"
+      - "vendor/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/benchmarks-nightly.yml"
+  workflow_dispatch: {}
 
 jobs:
   bench:
@@ -28,73 +36,37 @@ jobs:
       - name: Install uv
         run: pip install uv
 
-      - name: Install package with dev and io extras
-        run: uv pip install --system ".[dev,io]"
+      - name: Build this ref and origin/main into separate environments
+        run: |
+          git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+          git worktree add --detach "$RUNNER_TEMP/base-src" origin/main
+          echo "new:  $(git rev-parse HEAD)"
+          echo "base: $(git rev-parse origin/main)"
+          uv venv "$RUNNER_TEMP/new"
+          uv venv "$RUNNER_TEMP/base"
+          VIRTUAL_ENV="$RUNNER_TEMP/new" uv pip install ".[dev,io]"
+          VIRTUAL_ENV="$RUNNER_TEMP/base" uv pip install "$RUNNER_TEMP/base-src[dev,io]"
 
-      - name: Run benchmarks (rigid + nonrigid with 20% regression gate)
+      # Both builds run this ref's benchmark files. The runs alternate so slow
+      # drift on the runner hits both sides.
+      - name: Run all benchmarks, alternating base and new
         env:
           OMP_NUM_THREADS: "1"
         run: |
-          pytest benchmarks/ \
-            --benchmark-only \
-            --benchmark-json=new.json \
-            --benchmark-compare=benchmarks/baseline.json \
-            --benchmark-compare-fail=median:20% \
-            --benchmark-min-rounds=5 \
-            -k "not pyramid" \
-            -v
+          for round in 1 2; do
+            for side in base new; do
+              "$RUNNER_TEMP/$side/bin/pytest" benchmarks/ \
+                --benchmark-only \
+                --benchmark-json="$side-$round.json" \
+                --benchmark-min-rounds=5 \
+                -v
+            done
+          done
 
-      - name: Run pyramid benchmarks (30% regression tolerance)
-        env:
-          OMP_NUM_THREADS: "1"
+      - name: Check regression tolerance (20%, pyramid 30%)
         run: |
-          pytest benchmarks/ \
-            --benchmark-only \
-            --benchmark-json=new_pyramid.json \
-            --benchmark-min-rounds=5 \
-            -k "pyramid" \
-            -v
-
-      - name: Check pyramid regression tolerance (30%)
-        env:
-          OMP_NUM_THREADS: "1"
-        run: |
-          python - <<'PYEOF'
-          import json, sys
-
-          with open("new_pyramid.json") as f:
-              new = json.load(f)
-          with open("benchmarks/baseline.json") as f:
-              baseline = json.load(f)
-
-          # Build lookup: name -> median for baseline
-          baseline_map = {}
-          for bench in baseline.get("benchmarks", []):
-              baseline_map[bench["name"]] = bench["stats"]["median"]
-
-          failures = []
-          for bench in new.get("benchmarks", []):
-              name = bench["name"]
-              new_median = bench["stats"]["median"]
-              if name not in baseline_map:
-                  print(f"  SKIP (no baseline): {name}")
-                  continue
-              base_median = baseline_map[name]
-              ratio = new_median / base_median
-              threshold = 1.30
-              status = "OK" if ratio <= threshold else "FAIL"
-              print(f"  {status}: {name}  ratio={ratio:.3f}  (threshold={threshold:.2f})")
-              if ratio > threshold:
-                  failures.append((name, ratio, threshold))
-
-          if failures:
-              print("\nPyramid regression failures:")
-              for name, ratio, thr in failures:
-                  print(f"  {name}: {ratio:.3f} > {thr:.2f}")
-              sys.exit(1)
-          else:
-              print("\nAll pyramid benchmarks within tolerance.")
-          PYEOF
+          python benchmarks/compare_runs.py \
+            --base base-1.json base-2.json --new new-1.json new-2.json
 
       - name: Upload benchmark results
         uses: actions/upload-artifact@6f51ac03b9356f520e9adb1b1b7802705f340c2b  # v4.5.0
@@ -102,50 +74,5 @@ jobs:
         with:
           name: benchmark-results
           path: |
-            new.json
-            new_pyramid.json
-
-      # Baseline refresh: only when workflow_dispatch with refresh_baseline=true
-      # Opens a PR — does NOT auto-merge. Required by ADR D6.
-      - name: Merge benchmark results for baseline update
-        if: ${{ !cancelled() && inputs.refresh_baseline }}
-        run: |
-          python - <<'PYEOF'
-          import json
-
-          # Merge rigid/nonrigid and pyramid results into one baseline file
-          try:
-              with open("new.json") as f:
-                  combined = json.load(f)
-          except FileNotFoundError:
-              combined = {"benchmarks": [], "machine_info": {}, "commit_info": {}}
-
-          try:
-              with open("new_pyramid.json") as f:
-                  pyramid = json.load(f)
-              combined["benchmarks"].extend(pyramid.get("benchmarks", []))
-          except FileNotFoundError:
-              pass
-
-          with open("benchmarks/baseline.json", "w") as f:
-              json.dump(combined, f, indent=2)
-          print("baseline.json updated")
-          PYEOF
-
-      - name: Open PR to update baseline.json
-        if: ${{ !cancelled() && inputs.refresh_baseline }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git config user.name "github-actions[bot]"
-          BRANCH="refresh-baseline-$(date +%Y%m%d-%H%M%S)"
-          git checkout -b "$BRANCH"
-          git add benchmarks/baseline.json
-          git commit -m "bench: refresh baseline.json from nightly run $(date +%Y-%m-%d)"
-          git push origin "$BRANCH"
-          gh pr create \
-            --title "bench: refresh baseline.json ($(date +%Y-%m-%d))" \
-            --body "Automated baseline refresh from nightly workflow_dispatch. Review the updated baseline.json before merging. Per ADR-002 D6, this must not be auto-merged." \
-            --base main \
-            --head "$BRANCH"
+            base-*.json
+            new-*.json

@@ -107,7 +107,7 @@ If a user needs deterministic output, `OMP_NUM_THREADS=1` restores sequential be
 **Firmness: FIRM**
 
 Each of `9f5`, `6a5`, `bdt` merges only when the PR description includes:
-1. Baseline wall-clock from `benchmarks/baseline.json` for affected scenarios.
+1. Baseline wall-clock from a same-machine run of `origin/main` for affected scenarios (D6).
 2. Post-change wall-clock on the same harness.
 3. E2e tests green (with existing aggregate-threshold tolerances).
 4. Speedup ≥ a bead-specific threshold: `9f5` ≥ 2× on 5K-nonrigid, `6a5` ≥ 5% on 5K-pyramid (raised from an initial 3% based on prior GitHub Actions run-to-run variance data — 3% falls inside CI noise), `bdt` ≥ 1.5× on 5K-nonrigid. The `6a5` revised expected range (3–8% after the F1/F2 inner-loop-only scope boundary) means this bead may fall below its threshold; that is acceptable per this ADR's own escape hatch (below) — the PR closes and we re-triage with real numbers. Refresh the floor after 44m provides a noise characterization.
@@ -277,7 +277,7 @@ No narrower scope rescues the gate. Every subset fails by wide margin.
 - **Three beads attempted, zero merged:** `6a5` (allocation hoist), `9f5` (OpenMP on NeighbourFinder), `bdt` (OpenMP on smoothing/viscoelastic loops). See the three D4 Outcome sections above for per-bead detail.
 - **Common structural reasons for closure:** allocation-hoist wins shrink as compute grows faster than allocation with mesh size (6a5); fork-join overhead exceeds compute savings at fine-grained OpenMP invocation rates on benchmark-reachable meshes (9f5); Amdahl ceiling from the measured parallel share leaves the gate arithmetically unreachable before any code is written (bdt).
 - **Pre-triage-first is the template:** measure the parallelisable share (and per-invocation workload vs fork-join break-even) against the gate *before* writing optimization code. bdt applied this correctly and avoided wasted implementation effort. Future perf beads in this area should follow the same pattern.
-- **The durable deliverable is the harness, not any optimization:** `benchmarks/` bench files, `baseline.json`, the xdist guard, and OMP pinning all landed and stay. They provide the measurement infrastructure for the next engineer who works on MeshMonk performance — even if no optimization shipped from this track.
+- **The durable deliverable is the harness, not any optimization:** `benchmarks/` bench files, the regression gate (D6), the xdist guard, and OMP pinning all landed and stay. They provide the measurement infrastructure for the next engineer who works on MeshMonk performance — even if no optimization shipped from this track.
 
 ---
 
@@ -308,29 +308,32 @@ If demand materializes (e.g. web-worker contexts where env vars are awkward), we
 
 ---
 
-### D6: Benchmark baseline JSON is committed, PR-gated refresh
+### D6: The regression gate compares against origin/main in the same job
 
 **Firmness: FLEXIBLE**
 
-`benchmarks/baseline.json` lives in the repo, captures the current harness results, and only updates via an explicit PR that re-runs the harness and commits the new JSON. No auto-refresh on green builds.
+The benchmark workflow builds the ref under test and `origin/main`, runs the same benchmark files on both in one job, alternating, and fails when a scenario's fastest median is more than 20% slower (pyramid 30%). No baseline is committed.
+
+It runs on pushes to non-main branches that touch compiled code or benchmarks, nightly on main, and on manual dispatch.
 
 **Rationale:**
 
-A drifting baseline is a useless regression gate. Forcing explicit refresh gives the person updating it a chance to explain *why* the baseline is moving (new hardware, intentional optimization, legitimate regression being accepted).
+Absolute timings only mean something on the machine that produced them. The committed `benchmarks/baseline.json` came from another machine, and the runner image kept moving, so the gate was red for 40 of 40 nights with a uniform 2-3x "regression" and no code cause. Running both sides in one job cancels the hardware and the image. Alternating the runs and taking the fastest median reduces shared-runner noise, which only ever slows a run down.
 
-The baseline is tied to the CI runner profile (a specific GitHub Actions image). Documented in `benchmarks/README.md`. Local runs won't match the baseline — that's fine; local is for iteration, CI is for regression detection.
+**Limit:** on main, the nightly run compares main with itself. It proves the gate runs and shows its noise; it cannot see a regression that already landed. That is why branches are compared on push. Slow drift, many changes each under the tolerance, is not caught.
 
 **Alternatives considered:**
 
 | Approach | Pros | Cons |
 |---|---|---|
-| **Committed JSON, PR-gated refresh (chosen)** | • Baseline is auditable<br>• Forces intentional updates | • Mild PR friction on legitimate refreshes |
-| Auto-update on green main | • Zero friction | • Baseline drifts; gate becomes meaningless |
-| External benchmark service (asv, Airspeed Velocity) | • History UI, more insight | • Heavier ops burden<br>• Overkill for 4 scenarios |
+| **Same-job run of origin/main (chosen, 2026-12-29)** | • Immune to runner drift<br>• Nothing to refresh | • Builds and runs twice<br>• Blind to drift already on main |
+| Committed JSON, PR-gated refresh (original decision, 2026-04-21) | • Auditable, sees long-term drift | • Red on every runner-image change until refreshed |
+| Pinned self-hosted runner | • Stable absolute numbers | • A machine to maintain |
+| External benchmark service (asv, Airspeed Velocity) | • History UI, more insight | • Heavier ops burden<br>• Overkill for 9 scenarios |
 
 **What would invalidate this:**
 
-- We outgrow 4-scenario coverage and want per-commit history — then migrate to asv.
+- Slow drift on main becomes a real problem, or we want per-commit history — then compare with the last release tag, or migrate to asv.
 
 ---
 

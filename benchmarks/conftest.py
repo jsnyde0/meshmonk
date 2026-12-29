@@ -83,6 +83,13 @@ def pin_threads():
 # fixture's .pedantic() call.
 
 
+def pytest_report_header(config):
+    """Name the build under test: CI runs two in one job (ADR-002 D6)."""
+    import meshmonk
+
+    return f"meshmonk: {meshmonk.__file__}"
+
+
 def pytest_configure(config):
     """Register the ``benchmark`` marker (rounds are enforced by the CI CLI flag, not here)."""
     config.addinivalue_line(

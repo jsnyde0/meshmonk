@@ -11,20 +11,18 @@ uv sync --all-extras
 # Smoke run (minimal rounds, verbose)
 OMP_NUM_THREADS=1 uv run pytest benchmarks/ --benchmark-only --benchmark-min-rounds=2 -v
 
-# Full baseline capture (all tiers — committed as baseline.json).
-# Note: tiers implemented are 1K/3K/7K; there is no 5K label. Use no -k
-# filter (or filter on actual tier labels like "1K or 3K or 7K").
-OMP_NUM_THREADS=1 uv run pytest benchmarks/ --benchmark-only \
-    --benchmark-json=benchmarks/baseline.json \
-    --benchmark-min-rounds=5
-# Review autonomous fold-in 2026-04-22: previous example used -k "5K"
-# which selects zero scenarios since no tier uses that label.
-
-# Compare against baseline (simulate what nightly CI runs)
-OMP_NUM_THREADS=1 uv run pytest benchmarks/ --benchmark-only \
-    --benchmark-json=new.json \
-    --benchmark-compare=benchmarks/baseline.json \
-    --benchmark-compare-fail=median:20%
+# Compare your tree with origin/main (what CI does): build each into its own
+# venv, then run the same benchmark files against both, alternating.
+git worktree add --detach /tmp/mm-base origin/main
+uv venv /tmp/mm-venv-base
+VIRTUAL_ENV=/tmp/mm-venv-base uv pip install "/tmp/mm-base[dev,io]"
+uv venv /tmp/mm-venv-new
+VIRTUAL_ENV=/tmp/mm-venv-new uv pip install ".[dev,io]"
+for round in 1 2; do for side in base new; do
+  OMP_NUM_THREADS=1 /tmp/mm-venv-$side/bin/pytest benchmarks/ --benchmark-only \
+      --benchmark-json=/tmp/$side-$round.json --benchmark-min-rounds=5
+done; done
+python benchmarks/compare_runs.py --base /tmp/base-[12].json --new /tmp/new-[12].json
 ```
 
 ## Mesh-size parameterisation
@@ -67,23 +65,11 @@ same input mesh, so benchmark inputs are reproducible across machines.
      0.5 minimum step"). Updated to match actual _harness.py behaviour. -->
 
 
-### The committed baseline (baseline.json)
-
-Only the **5K** scenario label is used in nightly CI (see AC6 in the bead).
-Since the mesh tiers are 1K/3K/7K, the "5K" label in `pytest -k "5K"`
-selects nothing. The actual baseline committed here captures the **3K** and
-**7K** tiers by running without `-k` filtering.
-
-> **Note for future maintainers:** if you want to align the tier labels with
-> the bead spec (which says "5K"), either add a 5K tier or rename the 3K
-> tier to "5K". For now the baseline reflects the actual tiers implemented.
-
-## Thread control and baseline isolation
+## Thread control
 
 ### OMP_NUM_THREADS=1
 
-All baseline runs pin `OMP_NUM_THREADS=1` so the baseline captures strictly
-single-threaded MeshMonk behaviour. The `conftest.py` `pin_threads` fixture
+All gate runs pin `OMP_NUM_THREADS=1` so they measure strictly single-threaded MeshMonk behaviour. The `conftest.py` `pin_threads` fixture
 does this automatically for every session started inside `benchmarks/`.
 
 Post-optimisation benchmarks (after 9f5, bdt land) should be run **without**
@@ -117,30 +103,26 @@ for 8 cores — heavy oversubscription.
 MeshMonk is designed for intra-call parallelism, not batch workloads from
 multiple concurrent callers.
 
-## Baseline refresh cadence
+## The CI regression gate
 
-`benchmarks/baseline.json` must be refreshed:
-- On every **minor release** (version bump x.Y.0), OR
-- When the **GitHub Actions runner image** changes (`ubuntu-latest` rolls
-  ~annually), whichever comes first.
+`.github/workflows/benchmarks-nightly.yml` builds the ref under test and
+`origin/main` in the same job, runs every scenario (rigid, nonrigid and pyramid at
+1K/3K/7K) on both, alternating, and compares the fastest median of each side with
+`compare_runs.py`. There is no committed baseline to refresh (ADR-002 D6).
 
-Stale baselines turn the regression gate into noise. The nightly workflow
-includes a `refresh_baseline` `workflow_dispatch` input: set it to `true` to
-re-capture and open a PR updating `baseline.json`. Do NOT update baseline.json
-manually or auto-merge on green — every baseline update requires a PR review
-(ADR D6).
+It runs on:
 
-## CI regression tolerances
+- **a push to any branch but main** that touches the C++ code, bindings, vendored
+  code or benchmarks. This is where a regression is caught, before it lands.
+- **a nightly schedule on main.** Main is compared with itself, so this only shows
+  that the gate works and how noisy the runner is.
+- **manual dispatch** on any ref.
 
 | Registration type | Tolerance | Reason |
 |---|---|---|
 | rigid | 20% | Deterministic iteration count |
 | nonrigid | 20% | Deterministic iteration count |
-| pyramid | 30% | Annealing-driven iteration count is noisier on CI runners |
-
-Note: `--benchmark-compare-fail=median:20%` does not support per-scenario
-tolerances. The CI workflow uses a post-step script (`check_pyramid_tolerance.py`
-in CI) to apply the 30% threshold to pyramid scenarios separately.
+| pyramid | 30% | Noisier on CI runners |
 
 ## Files
 
@@ -150,5 +132,5 @@ in CI) to apply the 30% threshold to pyramid scenarios separately.
 | `bench_rigid.py` | Rigid registration benchmarks (1K/3K/7K) |
 | `bench_nonrigid.py` | Nonrigid registration benchmarks (1K/3K/7K) |
 | `bench_pyramid.py` | Pyramid registration benchmarks (1K/3K/7K) |
-| `baseline.json` | Committed baseline (single-threaded, OMP_NUM_THREADS=1) |
+| `compare_runs.py` | Regression gate over two sets of result files |
 | `README.md` | This file |
