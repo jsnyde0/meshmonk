@@ -7,7 +7,7 @@ import meshmonk
 
 trimesh = pytest.importorskip("trimesh")
 
-WARNING = "exceeds the inlier cut-off"
+WARNING = "beyond the inlier cut-off"
 
 
 def _pair(scale: float):
@@ -50,6 +50,23 @@ def test_large_units_need_scaled_bounds(kind, capfd):
     assert (result.final_inlier_weights > 0).sum() >= 4
 
     assert np.isfinite(result.aligned_vertices).all()
+
+
+@pytest.mark.parametrize(
+    "far_count, far, warns", [(10, 400.0, False), (55, 150.0, True)]
+)
+def test_warning_follows_the_majority_not_the_average(far_count, far, warns, capfd):
+    """Cut-off is 120. A few very far points raise the average; they must not warn."""
+    floating = np.zeros((100, 6), np.float32)
+    floating[:, 5] = 1.0
+    corresponding = floating.copy()
+    corresponding[:, 0] = 2.0
+    corresponding[:far_count, 0] = far
+    weights = meshmonk.compute_inlier_weights(
+        floating, corresponding, np.ones(100, np.float32)
+    )
+    assert (WARNING in capfd.readouterr().err) is warns
+    assert (weights[:far_count] < 1e-6).all()
 
 
 def test_explicit_defaults_are_bit_identical_and_silent(capfd):

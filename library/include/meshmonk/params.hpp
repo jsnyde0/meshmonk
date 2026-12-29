@@ -20,6 +20,8 @@ struct InlierParams {
   bool use_orientation = true;
   // Bounds on the inlier detector's distance scale (sigma), in mesh units. The
   // defaults suit faces in millimetres; other units need other bounds.
+  // Precondition: finite, 0 < sigma_min <= sigma_max. The Python bindings
+  // check it; C++ callers must ensure it.
   float sigma_min = 0.1f;
   float sigma_max = 10.0f;
 };

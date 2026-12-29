@@ -56,6 +56,7 @@ private:
   // # Internal variables
   size_t _numElements;
   bool _warnedSigmaClamp = false; // warn once per detector, not per iteration
+  void _warn_if_clamp_rejects_most();
 
 protected:
 public:

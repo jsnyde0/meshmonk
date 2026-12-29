@@ -31,6 +31,40 @@ void InlierDetector::set_parameters(const float kappa,
   _maximalSigma = maximalSigma;
 }
 
+// A point further than kappa * sigma from its correspondence is an outlier, and
+// sigma never exceeds the upper bound. When most points lie beyond that
+// cut-off, the bound rejects them whatever the data says: usually a units
+// issue.
+void InlierDetector::_warn_if_clamp_rejects_most() {
+  if (_warnedSigmaClamp) {
+    return;
+  }
+  const float cutoff = _kappa * _maximalSigma;
+  size_t numConsidered = 0;
+  size_t numBeyond = 0;
+  for (size_t i = 0; i < _numElements; i++) {
+    if ((*_inCorrespondingFlags)[i] > 0.0f) {
+      numConsidered++;
+      const FeatureVec difVector =
+          _inCorrespondingFeatures->row(i) - _inFeatures->row(i);
+      if (difVector.norm() > cutoff) {
+        numBeyond++;
+      }
+    }
+  }
+  if (2 * numBeyond <= numConsidered) {
+    return;
+  }
+  _warnedSigmaClamp = true;
+  std::ostringstream oss;
+  oss << numBeyond << " of " << numConsidered
+      << " points lie beyond the inlier cut-off kappa * sigma_max (" << cutoff
+      << " mesh units) and get inlier weight 0. The defaults suit "
+         "millimetre-scale meshes that are roughly aligned. Rescale the "
+         "meshes, align them first, or raise inlier_sigma_max.";
+  meshmonk::log(meshmonk::LogLevel::Warning, oss.str());
+}
+
 void InlierDetector::update() {
 #ifdef MESHMONK_PROFILING
   auto _t = g_profiler.scoped("InlierDetector::update");
@@ -43,6 +77,8 @@ void InlierDetector::update() {
   // ## floating nodes.
   // ## -> Initialize the probabilities as a copy of the flags
   *_ioProbability = *_inCorrespondingFlags;
+
+  _warn_if_clamp_rejects_most();
 
   // # Distance based inlier/outlier classification
   const float numDistanceBasedIterations = 10;
@@ -63,21 +99,6 @@ void InlierDetector::update() {
     }
     // ### sigma and lambda
     sigmaa = std::sqrt(sigmaNumerator / sigmaDenominator);
-    // ### A point further than kappa * sigma is an outlier. When the RMS
-    // ### distance lies beyond that cut-off even at the largest allowed sigma,
-    // ### the clamp (not the data) rejects most points: usually a units issue.
-    if (it == 0 && !_warnedSigmaClamp && sigmaa > _kappa * _maximalSigma) {
-      _warnedSigmaClamp = true;
-      std::ostringstream oss;
-      oss << "typical correspondence distance (" << sigmaa
-          << ") exceeds the inlier cut-off kappa * sigma_max ("
-          << _kappa * _maximalSigma
-          << ") in mesh units: most or all points will get inlier weight 0. "
-             "The defaults suit millimetre-scale meshes that are roughly "
-             "aligned. Rescale the meshes, align them first, or raise "
-             "inlier_sigma_max.";
-      meshmonk::log(meshmonk::LogLevel::Warning, oss.str());
-    }
     if (sigmaa < _minimalSigma) {
       sigmaa = _minimalSigma;
     } else if (sigmaa > _maximalSigma) {
