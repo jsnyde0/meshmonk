@@ -187,8 +187,18 @@ coordinates every point is judged an outlier, and nonrigid registration raises
 inside the rigid step, which raises `MeshMonkError(DecompositionFailed)` (the old
 "eigenvector decomposer on Q failed" message).
 
+When the clamp is about to reject most points this way, meshmonk logs a warning
+naming the typical distance and the cut-off. The same warning appears when the two
+meshes start far apart. There is no warning for the opposite case: in metres, a
+sigma of at least 0.1 is 10 cm, so outliers on a face are barely rejected.
+
 **How to avoid:** Rescale both meshes into millimetre-like units before
 registering, and scale the result back afterwards.
+
+If you must keep other units, set `inlier_sigma_min`, `inlier_sigma_max` and
+`transform_sigma` (default 3) in those units. The result will still differ from the
+rescaled one: matching compares positions together with unit-length normals, so the
+units also decide how much the normals count.
 
 ---
 

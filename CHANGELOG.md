@@ -13,6 +13,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `inlier_sigma_min` and `inlier_sigma_max` on the three `*_register` functions
+  (`sigma_min`/`sigma_max` on `InlierParams` and `compute_inlier_weights`) set
+  the bounds on the inlier detector's distance scale, in mesh units. The
+  defaults stay `0.1` and `10`, so default output is unchanged (mm-ml8).
+- A warning is logged when correspondences are typically further apart than the
+  inlier cut-off `kappa * sigma_max`, which usually means the meshes are not in
+  millimetre-like units or start far apart (mm-ml8).
+
 ### Changed
 
 - Corrected user-visible error-message text: the `DegenerateInput` cause list

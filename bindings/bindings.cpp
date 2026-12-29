@@ -17,6 +17,7 @@
 //   parameters directly. Do NOT use nb::cast inside the function body as
 //   that would call into Python with GIL released (segfault).
 
+#include <cmath>
 #include <nanobind/eigen/dense.h>
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/pair.h>
@@ -90,6 +91,16 @@ T unwrap_expected(tl::expected<T, meshmonk::RegistrationError> result) {
     break;
   }
   throw meshmonk::MeshMonkError(code, msg);
+}
+
+// Raises ValueError. Only throws, so it is safe with the GIL released.
+void check_sigma_bounds(float sigma_min, float sigma_max) {
+  // Written so that NaN fails the test.
+  if (!(sigma_min > 0.0f && sigma_min <= sigma_max &&
+        std::isfinite(sigma_max))) {
+    throw nb::value_error("inlier sigma bounds must be finite and satisfy "
+                          "0 < sigma_min <= sigma_max");
+  }
 }
 
 NB_MODULE(_meshmonk_core, m) {
@@ -167,7 +178,9 @@ NB_MODULE(_meshmonk_core, m) {
   nb::class_<meshmonk::InlierParams>(m, "InlierParams")
       .def(nb::init<>())
       .def_rw("kappa", &meshmonk::InlierParams::kappa)
-      .def_rw("use_orientation", &meshmonk::InlierParams::use_orientation);
+      .def_rw("use_orientation", &meshmonk::InlierParams::use_orientation)
+      .def_rw("sigma_min", &meshmonk::InlierParams::sigma_min)
+      .def_rw("sigma_max", &meshmonk::InlierParams::sigma_max);
 
   nb::class_<meshmonk::ViscoElasticParams>(m, "ViscoElasticParams")
       .def(nb::init<>())
@@ -275,6 +288,7 @@ NB_MODULE(_meshmonk_core, m) {
          Eigen::Ref<const meshmonk::VecDynFloat> floating_flags,
          Eigen::Ref<const meshmonk::VecDynFloat> target_flags,
          const meshmonk::RigidParams &params) -> meshmonk::RigidResult {
+        check_sigma_bounds(params.inliers.sigma_min, params.inliers.sigma_max);
         return unwrap_expected(meshmonk::rigid_registration(
             floating_features, target_features, floating_faces, target_faces,
             floating_flags, target_flags, params));
@@ -293,6 +307,7 @@ NB_MODULE(_meshmonk_core, m) {
          Eigen::Ref<const meshmonk::VecDynFloat> floating_flags,
          Eigen::Ref<const meshmonk::VecDynFloat> target_flags,
          const meshmonk::NonrigidParams &params) -> meshmonk::NonrigidResult {
+        check_sigma_bounds(params.inliers.sigma_min, params.inliers.sigma_max);
         return unwrap_expected(meshmonk::nonrigid_registration(
             floating_features, target_features, floating_faces, target_faces,
             floating_flags, target_flags, params));
@@ -311,6 +326,7 @@ NB_MODULE(_meshmonk_core, m) {
          Eigen::Ref<const meshmonk::VecDynFloat> floating_flags,
          Eigen::Ref<const meshmonk::VecDynFloat> target_flags,
          const meshmonk::PyramidParams &params) -> meshmonk::PyramidResult {
+        check_sigma_bounds(params.inliers.sigma_min, params.inliers.sigma_max);
         return unwrap_expected(meshmonk::pyramid_registration(
             floating_features, target_features, floating_faces, target_faces,
             floating_flags, target_flags, params));
@@ -334,13 +350,16 @@ NB_MODULE(_meshmonk_core, m) {
       [](Eigen::Ref<const meshmonk::FeatureMat> floating_features,
          Eigen::Ref<const meshmonk::FeatureMat> corresponding_features,
          Eigen::Ref<const meshmonk::VecDynFloat> corresponding_flags,
-         float kappa, bool use_orientation) -> meshmonk::VecDynFloat {
+         float kappa, bool use_orientation, float sigma_min,
+         float sigma_max) -> meshmonk::VecDynFloat {
+        check_sigma_bounds(sigma_min, sigma_max);
         return meshmonk::compute_inlier_weights(
             floating_features, corresponding_features, corresponding_flags,
-            kappa, use_orientation);
+            kappa, use_orientation, sigma_min, sigma_max);
       },
       "floating_features"_a, "corresponding_features"_a,
       "corresponding_flags"_a, "kappa"_a = 12.0f, "use_orientation"_a = true,
+      "sigma_min"_a = 0.1f, "sigma_max"_a = 10.0f,
       nb::call_guard<nb::gil_scoped_release>());
 
   m.def("compute_rigid_transform", &meshmonk::compute_rigid_transform,

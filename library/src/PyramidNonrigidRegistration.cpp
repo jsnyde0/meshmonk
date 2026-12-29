@@ -31,7 +31,8 @@ void PyramidNonrigidRegistration::set_parameters(
     size_t transformNumViscousIterationsStart /* = 200*/,
     size_t transformNumViscousIterationsEnd /* = 1*/,
     size_t transformNumElasticIterationsStart /* = 200*/,
-    size_t transformNumElasticIterationsEnd /* = 1*/) {
+    size_t transformNumElasticIterationsEnd /* = 1*/,
+    float inlierSigmaMin /* = 0.1f*/, float inlierSigmaMax /* = 10.0f*/) {
 
   // # User Parameters
   _numIterations = numIterations;
@@ -57,6 +58,8 @@ void PyramidNonrigidRegistration::set_parameters(
   _correspondencesFlagThreshold = correspondencesFlagThreshold;
   _correspondencesEqualizePushPull = correspondencesEqualizePushPull;
   _inlierKappa = inlierKappa;
+  _inlierSigmaMin = inlierSigmaMin;
+  _inlierSigmaMax = inlierSigmaMax;
   _inlierUseOrientation = inlierUseOrientation;
   _transformSigma = transformSigma;
   _transformNumViscousIterationsStart = transformNumViscousIterationsStart;
@@ -185,7 +188,7 @@ void PyramidNonrigidRegistration::update() {
         _inlierKappa, _inlierUseOrientation, _iterationsPerLayer,
         _transformSigma, _viscousIterationsIntervals[i],
         _viscousIterationsIntervals[i + 1], _elasticIterationsIntervals[i],
-        _elasticIterationsIntervals[i + 1]);
+        _elasticIterationsIntervals[i + 1], _inlierSigmaMin, _inlierSigmaMax);
     {
 #ifdef MESHMONK_PROFILING
       auto _tlayer = g_profiler.scoped("NonrigidRegistration::update/layer" +

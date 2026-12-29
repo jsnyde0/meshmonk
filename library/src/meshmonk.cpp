@@ -136,7 +136,8 @@ VecDynFloat run_final_inlier_pass(FeatureMat &aligned_features,
                        &corresponding_flags);
   inlier_det.set_output(
       &final_weights); // output written in-place to final_weights
-  inlier_det.set_parameters(inlier_params.kappa, inlier_params.use_orientation);
+  inlier_det.set_parameters(inlier_params.kappa, inlier_params.use_orientation,
+                            inlier_params.sigma_min, inlier_params.sigma_max);
   inlier_det.update();
 
   return final_weights;
@@ -177,13 +178,13 @@ rigid_registration(Eigen::Ref<const FeatureMat> floating_features,
   registration::RigidRegistration registrator;
   registrator.set_input(&floating_copy, &target_copy, &floating_flags_copy,
                         &target_flags_copy);
-  registrator.set_parameters(params.correspondences.symmetric,
-                             (size_t)params.correspondences.num_neighbours,
-                             params.correspondences.flag_threshold,
-                             params.correspondences.equalize_push_pull,
-                             params.inliers.kappa,
-                             params.inliers.use_orientation,
-                             (size_t)params.num_iterations, params.use_scaling);
+  registrator.set_parameters(
+      params.correspondences.symmetric,
+      (size_t)params.correspondences.num_neighbours,
+      params.correspondences.flag_threshold,
+      params.correspondences.equalize_push_pull, params.inliers.kappa,
+      params.inliers.use_orientation, (size_t)params.num_iterations,
+      params.use_scaling, params.inliers.sigma_min, params.inliers.sigma_max);
   registrator.update();
 
   //-------------------------------------------------------------------------
@@ -272,7 +273,8 @@ nonrigid_registration(Eigen::Ref<const FeatureMat> floating_features,
       (size_t)params.transform.num_viscous_iterations_start,
       (size_t)params.transform.num_viscous_iterations_end,
       (size_t)params.transform.num_elastic_iterations_start,
-      (size_t)params.transform.num_elastic_iterations_end);
+      (size_t)params.transform.num_elastic_iterations_end,
+      params.inliers.sigma_min, params.inliers.sigma_max);
   registrator.update(); // modifies floating_copy in place
 
   // TODO (v0.4): add convergence criterion (NonConvergence error)
@@ -372,7 +374,8 @@ pyramid_registration(Eigen::Ref<const FeatureMat> floating_features,
       (size_t)params.transform.num_viscous_iterations_start,
       (size_t)params.transform.num_viscous_iterations_end,
       (size_t)params.transform.num_elastic_iterations_start,
-      (size_t)params.transform.num_elastic_iterations_end);
+      (size_t)params.transform.num_elastic_iterations_end,
+      params.inliers.sigma_min, params.inliers.sigma_max);
   registrator.update(); // modifies floating_copy in place
 
   // TODO (v0.4): add convergence criterion (NonConvergence error)
@@ -446,7 +449,8 @@ VecDynFloat
 compute_inlier_weights(Eigen::Ref<const FeatureMat> floating_features,
                        Eigen::Ref<const FeatureMat> corresponding_features,
                        Eigen::Ref<const VecDynFloat> corresponding_flags,
-                       float kappa, bool use_orientation) {
+                       float kappa, bool use_orientation, float sigma_min,
+                       float sigma_max) {
   FeatureMat floating_copy = floating_features;
   FeatureMat corr_features_copy = corresponding_features;
   VecDynFloat corr_flags_copy = corresponding_flags;
@@ -455,7 +459,7 @@ compute_inlier_weights(Eigen::Ref<const FeatureMat> floating_features,
   registration::InlierDetector detector;
   detector.set_input(&floating_copy, &corr_features_copy, &corr_flags_copy);
   detector.set_output(&inlier_weights);
-  detector.set_parameters(kappa, use_orientation);
+  detector.set_parameters(kappa, use_orientation, sigma_min, sigma_max);
   detector.update();
 
   return inlier_weights;

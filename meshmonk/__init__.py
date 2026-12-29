@@ -373,6 +373,10 @@ def _apply_shared_kwargs(params, kwargs: Mapping[str, Any]) -> None:
         params.inliers.kappa = kwargs["inlier_kappa"]
     if "inlier_use_orientation" in kwargs:
         params.inliers.use_orientation = kwargs["inlier_use_orientation"]
+    if "inlier_sigma_min" in kwargs:
+        params.inliers.sigma_min = kwargs["inlier_sigma_min"]
+    if "inlier_sigma_max" in kwargs:
+        params.inliers.sigma_max = kwargs["inlier_sigma_max"]
 
 
 def _apply_transform_kwargs(params, kwargs: Mapping[str, Any]) -> None:
@@ -656,6 +660,8 @@ def rigid_register(
     correspondences_equalize_push_pull          params.correspondences.equalize_push_pull           Y          Y         Y
     inlier_kappa                                params.inliers.kappa                                Y          Y         Y
     inlier_use_orientation                      params.inliers.use_orientation                      Y          Y         Y
+    inlier_sigma_min [3]                        params.inliers.sigma_min                            Y          Y         Y
+    inlier_sigma_max [3]                        params.inliers.sigma_max                            Y          Y         Y
     num_iterations                              params.num_iterations                               Y          Y         Y
     use_scaling                                 params.use_scaling                                  Y          —         —
     transform_sigma                             params.transform.sigma                              —          Y         Y
@@ -679,6 +685,9 @@ def rigid_register(
         and transform_num_elastic_iterations_start to num_iterations when not
         explicitly passed. Explicit pass detected via kwargs.keys() — do not
         refactor to .get().
+    [3] Bounds on the inlier detector's distance scale, in mesh units (default
+        0.1 and 10, which suit millimetres). ValueError unless
+        0 < inlier_sigma_min <= inlier_sigma_max.
 
     Returns
     -------

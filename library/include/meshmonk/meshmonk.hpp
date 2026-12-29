@@ -78,7 +78,8 @@ VecDynFloat
 compute_inlier_weights(Eigen::Ref<const FeatureMat> floating_features,
                        Eigen::Ref<const FeatureMat> corresponding_features,
                        Eigen::Ref<const VecDynFloat> corresponding_flags,
-                       float kappa = 12.0f, bool use_orientation = true);
+                       float kappa = 12.0f, bool use_orientation = true,
+                       float sigma_min = 0.1f, float sigma_max = 10.0f);
 
 // Compute rigid transform from features + correspondences + weights.
 // IMPORTANT: returns RigidTransform (does NOT mutate floating_features in

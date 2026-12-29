@@ -16,6 +16,8 @@ class RigidKwargs(TypedDict, total=False):
     correspondences_equalize_push_pull: bool
     inlier_kappa: float
     inlier_use_orientation: bool
+    inlier_sigma_min: float
+    inlier_sigma_max: float
     num_iterations: int
     use_scaling: bool
 
@@ -33,6 +35,8 @@ class NonrigidKwargs(TypedDict, total=False):
     correspondences_equalize_push_pull: bool
     inlier_kappa: float
     inlier_use_orientation: bool
+    inlier_sigma_min: float
+    inlier_sigma_max: float
     transform_sigma: float
     transform_num_viscous_iterations_start: int
     transform_num_viscous_iterations_end: int
@@ -54,6 +58,8 @@ class PyramidKwargs(TypedDict, total=False):
     correspondences_equalize_push_pull: bool
     inlier_kappa: float
     inlier_use_orientation: bool
+    inlier_sigma_min: float
+    inlier_sigma_max: float
     transform_sigma: float
     transform_num_viscous_iterations_start: int
     transform_num_viscous_iterations_end: int

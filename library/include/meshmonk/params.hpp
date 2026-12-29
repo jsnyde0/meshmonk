@@ -18,6 +18,10 @@ struct CorrespondenceParams {
 struct InlierParams {
   float kappa = 12.0f; // MATLAB: 12.0, NOT legacy C++ default of 4.0
   bool use_orientation = true;
+  // Bounds on the inlier detector's distance scale (sigma), in mesh units. The
+  // defaults suit faces in millimetres; other units need other bounds.
+  float sigma_min = 0.1f;
+  float sigma_max = 10.0f;
 };
 
 struct ViscoElasticParams {

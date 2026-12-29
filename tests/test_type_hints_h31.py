@@ -76,6 +76,8 @@ def test_rigid_kwargs_fields():
         "correspondences_equalize_push_pull",
         "inlier_kappa",
         "inlier_use_orientation",
+        "inlier_sigma_min",
+        "inlier_sigma_max",
         "num_iterations",
         "use_scaling",
     }
@@ -93,6 +95,8 @@ def test_nonrigid_kwargs_fields():
         "correspondences_equalize_push_pull",
         "inlier_kappa",
         "inlier_use_orientation",
+        "inlier_sigma_min",
+        "inlier_sigma_max",
         "transform_sigma",
         "transform_num_viscous_iterations_start",
         "transform_num_viscous_iterations_end",
@@ -114,6 +118,8 @@ def test_pyramid_kwargs_fields():
         "correspondences_equalize_push_pull",
         "inlier_kappa",
         "inlier_use_orientation",
+        "inlier_sigma_min",
+        "inlier_sigma_max",
         "transform_sigma",
         "transform_num_viscous_iterations_start",
         "transform_num_viscous_iterations_end",
@@ -151,6 +157,8 @@ def test_rigid_kwargs_field_types():
     # float fields
     assert annotations["correspondences_flag_threshold"] is float
     assert annotations["inlier_kappa"] is float
+    assert annotations["inlier_sigma_min"] is float
+    assert annotations["inlier_sigma_max"] is float
 
 
 def test_nonrigid_kwargs_field_types():
@@ -173,6 +181,8 @@ def test_nonrigid_kwargs_field_types():
     # float fields
     assert annotations["correspondences_flag_threshold"] is float
     assert annotations["inlier_kappa"] is float
+    assert annotations["inlier_sigma_min"] is float
+    assert annotations["inlier_sigma_max"] is float
     assert annotations["transform_sigma"] is float
 
 
@@ -197,6 +207,8 @@ def test_pyramid_kwargs_field_types():
     # float fields
     assert annotations["correspondences_flag_threshold"] is float
     assert annotations["inlier_kappa"] is float
+    assert annotations["inlier_sigma_min"] is float
+    assert annotations["inlier_sigma_max"] is float
     assert annotations["transform_sigma"] is float
     assert annotations["downsample_float_start"] is float
     assert annotations["downsample_target_start"] is float

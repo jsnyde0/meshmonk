@@ -54,7 +54,8 @@ public:
       size_t transformNumViscousIterationsStart = 200,
       size_t transformNumViscousIterationsEnd = 1,
       size_t transformNumElasticIterationsStart = 200,
-      size_t transformNumElasticIterationsEnd = 1);
+      size_t transformNumElasticIterationsEnd = 1, float inlierSigmaMin = 0.1f,
+      float inlierSigmaMax = 10.0f);
 
   void update();
 
@@ -81,6 +82,8 @@ private:
   float _correspondencesFlagThreshold = 0.9f;
   bool _correspondencesEqualizePushPull = false;
   float _inlierKappa = 4.0f;
+  float _inlierSigmaMin = 0.1f;
+  float _inlierSigmaMax = 10.0f;
   bool _inlierUseOrientation = true;
   float _transformSigma = 3.0f;
   size_t _transformNumViscousIterationsStart = 200;

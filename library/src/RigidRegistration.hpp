@@ -42,7 +42,8 @@ public:
   void set_parameters(bool symmetric, size_t numNeighbours, float flagThreshold,
                       bool equalizePushPull, float kappaa,
                       bool inlierUseOrientation, size_t numIterations,
-                      bool useScaling);
+                      bool useScaling, float inlierSigmaMin = 0.1f,
+                      float inlierSigmaMax = 10.0f);
   Mat4Float get_transformation() const { return _transformationMatrix; }
 
   void update();
@@ -63,6 +64,8 @@ private:
   bool _equalizePushPull = false;
   // ## Inliers
   float _kappaa = 3.0;
+  float _inlierSigmaMin = 0.1f;
+  float _inlierSigmaMax = 10.0f;
   bool _inlierUseOrientation = true;
   // ## Transformation
   size_t _numIterations = 10;

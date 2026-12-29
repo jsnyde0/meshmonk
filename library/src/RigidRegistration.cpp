@@ -19,12 +19,16 @@ void RigidRegistration::set_parameters(bool symmetric, size_t numNeighbours,
                                        float flagThreshold,
                                        bool equalizePushPull, float kappaa,
                                        bool inlierUseOrientation,
-                                       size_t numIterations, bool useScaling) {
+                                       size_t numIterations, bool useScaling,
+                                       float inlierSigmaMin,
+                                       float inlierSigmaMax) {
   _symmetric = symmetric;
   _numNeighbours = numNeighbours;
   _flagThreshold = flagThreshold;
   _equalizePushPull = equalizePushPull;
   _kappaa = kappaa;
+  _inlierSigmaMin = inlierSigmaMin;
+  _inlierSigmaMax = inlierSigmaMax;
   _inlierUseOrientation = inlierUseOrientation;
   _numIterations = numIterations;
   _useScaling = useScaling;
@@ -56,7 +60,8 @@ void RigidRegistration::update() {
   inlierDetector.set_input(_ioFloatingFeatures, &correspondingFeatures,
                            &correspondingFlags);
   inlierDetector.set_output(&floatingWeights);
-  inlierDetector.set_parameters(_kappaa, _inlierUseOrientation);
+  inlierDetector.set_parameters(_kappaa, _inlierUseOrientation, _inlierSigmaMin,
+                                _inlierSigmaMax);
   // ## Transformation Filter
   RigidTransformer rigidTransformer;
   rigidTransformer.set_input(&correspondingFeatures, &floatingWeights);

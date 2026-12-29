@@ -30,6 +30,7 @@ class InlierDetector {
 
   # PARAMETERS
   -_kappa(=3): Mahalanobis distance that determines cut-off in- vs outliers
+  -_minimalSigma(=0.1), _maximalSigma(=10): bounds on sigma, in mesh units
 
   # OUTPUTS
   -_ioProbability
@@ -49,11 +50,12 @@ private:
   // # User Parameters
   float _kappa = 3.0;
   bool _useOrientation = true;
+  float _minimalSigma = 0.1f;
+  float _maximalSigma = 10.0f;
 
   // # Internal variables
   size_t _numElements;
-  float _minimalSigma = 0.1f;
-  float _maximalSigma = 10.0f;
+  bool _warnedSigmaClamp = false; // warn once per detector, not per iteration
 
 protected:
 public:
@@ -61,7 +63,9 @@ public:
                  const FeatureMat *const inCorrespondingFeatures,
                  const VecDynFloat *const inCorrespondingFlags);
   void set_output(VecDynFloat *const _ioProbability);
-  void set_parameters(const float kappa, const bool useOrientation);
+  void set_parameters(const float kappa, const bool useOrientation,
+                      const float minimalSigma = 0.1f,
+                      const float maximalSigma = 10.0f);
   void update();
 };
 

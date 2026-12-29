@@ -47,7 +47,9 @@ public:
                       float sigmaSmoothing, size_t numViscousIterationsStart,
                       size_t numViscousIterationsEnd,
                       size_t numElasticIterationsStart,
-                      size_t numElasticIterationsEnd);
+                      size_t numElasticIterationsEnd,
+                      float inlierSigmaMin = 0.1f,
+                      float inlierSigmaMax = 10.0f);
 
   void update();
 
@@ -68,6 +70,8 @@ private:
   bool _equalizePushPull = false;
   // ## Inliers
   float _kappaa = 3.0;
+  float _inlierSigmaMin = 0.1f;
+  float _inlierSigmaMax = 10.0f;
   bool _inlierUseOrientation = true;
   // ## Transformation
   size_t _numIterations = 10;

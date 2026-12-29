@@ -22,12 +22,15 @@ void NonrigidRegistration::set_parameters(
     bool equalizePushPull, float kappaa, bool inlierUseOrientation,
     size_t numIterations, float sigmaSmoothing,
     size_t numViscousIterationsStart, size_t numViscousIterationsEnd,
-    size_t numElasticIterationsStart, size_t numElasticIterationsEnd) {
+    size_t numElasticIterationsStart, size_t numElasticIterationsEnd,
+    float inlierSigmaMin, float inlierSigmaMax) {
   _symmetric = symmetric;
   _numNeighbours = numNeighbours;
   _flagThreshold = flagThreshold;
   _equalizePushPull = equalizePushPull;
   _kappaa = kappaa;
+  _inlierSigmaMin = inlierSigmaMin;
+  _inlierSigmaMax = inlierSigmaMax;
   _inlierUseOrientation = inlierUseOrientation;
   _numIterations = numIterations;
   _sigmaSmoothing = sigmaSmoothing;
@@ -80,7 +83,8 @@ void NonrigidRegistration::update() {
   inlierDetector.set_input(_ioFloatingFeatures, &correspondingFeatures,
                            &correspondingFlags);
   inlierDetector.set_output(&floatingWeights);
-  inlierDetector.set_parameters(_kappaa, _inlierUseOrientation);
+  inlierDetector.set_parameters(_kappaa, _inlierUseOrientation, _inlierSigmaMin,
+                                _inlierSigmaMax);
   // ## Transformation Filter
   _numViscousIterations = _numViscousIterationsStart;
   _numElasticIterations = _numElasticIterationsStart;
