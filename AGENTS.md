@@ -75,13 +75,15 @@ A push to `main` publishes: CI's `deploy-docs` job (`.github/workflows/ci.yml`) 
 CI on main was once red for seven months while beads closed on local gates alone. Main has no branch protection, so this check is the guardrail (human ruling 2026-12-29). The seat that stamps and closes a bead runs:
 
 ```bash
-gh run list -w CI -b main -L 1      # latest CI run on main
-gh run list --commit <sha>          # for a bead that changed code: every run at its final commit
+gh run list -w CI -b main -L 1                       # latest CI run on main
+gh run list --commit "$(git rev-parse <commit>)"     # code beads: every run at the final commit
 ```
 
-- **Latest CI run on main is `success`:** go on.
-- **Still running:** wait for it.
-- **Red:** do not close. If the bead caused it, fix it. If not, check that an open bead covers the failure (file one if none does), name that bead in the stamp's notes, then close.
-- **A bead that changed code** also needs every run at its final commit green. All jobs in the `CI` workflow count; there is no optional one.
+`--commit` needs the full SHA: a short one lists nothing and still exits 0. An empty list means CI has not run, which is not a pass. A run still going is not a pass either; wait for it.
+
+- **Green:** main's latest CI run is `success` and, for a bead that changed code, so is every run at its final commit. Close.
+- **Red because of this bead:** fix it first.
+- **Red for another reason** (main was already broken, a runner was cancelled): name the failing job and the open bead that covers it in the stamp's notes, then close. File that bead if none exists. Rerun a cancelled job before treating it as covered.
+- **Benchmark gate red because the branch benchmarks an API main lacks:** both builds run the branch's benchmark files, so the base side fails until the API lands. Say so in the notes, then close.
 
 Failures between closes reach the human by GitHub's failed-workflow email, which is a setting on their account. If main goes red unnoticed again, revisit branch protection.

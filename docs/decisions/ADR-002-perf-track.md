@@ -26,7 +26,7 @@ No performance optimization merges to main without (a) a baseline recorded on th
 
 The codebase has no benchmark history. Perf claims without measurement accumulate as untested folklore. The harness (`meshmonk-modernization-44m`) must land first to give every subsequent change a real number to beat. This also sets up a regression gate that catches accidental slowdowns in unrelated changes — cheap insurance.
 
-The harness uses `pytest-benchmark` (added to `[project.optional-dependencies].dev` in `pyproject.toml` by `44m` — it is NOT currently in the dev stack despite being low-ceremony to adopt) with scenarios covering rigid/nonrigid/pyramid × (1K, 5K, 50K) vertices. A curated subset runs nightly on CI with a 20% regression tolerance for rigid/nonrigid and a 30% tolerance for pyramid (variable iteration count from annealing makes it noisier). Baselines run with `OMP_NUM_THREADS=1` and `EIGEN_DONT_PARALLELIZE=1` pinned so the reported speedup is strictly the incremental effect of MeshMonk-level pragmas, not contaminated by Eigen's opportunistic threading.
+The harness uses `pytest-benchmark` (added to `[project.optional-dependencies].dev` in `pyproject.toml` by `44m` — it is NOT currently in the dev stack despite being low-ceremony to adopt) with scenarios covering rigid/nonrigid/pyramid × (1K, 3K, 7K) vertices. CI runs all nine (D6) with a 20% regression tolerance for rigid/nonrigid and a 30% tolerance for pyramid (variable iteration count from annealing makes it noisier). Baselines run with `OMP_NUM_THREADS=1` and `EIGEN_DONT_PARALLELIZE=1` pinned so the reported speedup is strictly the incremental effect of MeshMonk-level pragmas, not contaminated by Eigen's opportunistic threading.
 
 **Alternatives considered:**
 
@@ -227,7 +227,7 @@ Instrumented binary run against `benchmarks/bench_nonrigid.py` at 1K/3K/7K tiers
 | 3K   | 3 000        | 895 ms/call                          | 18.3 ms (2.04%) | 18.4 ms (2.05%) | 0.58 ms (0.06%) | 0.0 (dead code)       | **4.16%**                |
 | 7K   | 7 000        | 1112 ms/call                         | 42.4 ms (3.81%) | 42.3 ms (3.80%) | 1.32 ms (0.12%) | 0.0 (dead code)       | **7.73%**                |
 
-† Instrumented-binary wall-clock; `std::chrono::steady_clock` probes add ~30–50 ms vs the un-instrumented baseline in `benchmarks/baseline.json`. The share columns are unaffected because both numerator and denominator come from the same instrumented run.
+† Instrumented-binary wall-clock; `std::chrono::steady_clock` probes add ~30–50 ms vs the un-instrumented baseline (the `benchmarks/baseline.json` of the time, since removed; D6). The share columns are unaffected because both numerator and denominator come from the same instrumented run.
 
 **Amdahl ceiling computation (7K, the most favourable tier):**
 

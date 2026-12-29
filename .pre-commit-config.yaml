@@ -34,5 +34,5 @@ repos:
     hooks:
       - id: check-yaml
       - id: end-of-file-fixer
-        # generated artifacts: measured mesh inputs and the nightly-written baseline
-        exclude: ^(data/.*\.obj|benchmarks/baseline\.json)$
+        # generated artifacts: measured mesh inputs
+        exclude: ^data/.*\.obj$

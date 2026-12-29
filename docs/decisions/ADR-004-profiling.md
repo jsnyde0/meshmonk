@@ -56,7 +56,7 @@ A single header `library/include/meshmonk/profiling.hpp` defines `ScopedTimer` (
 
 **Firmness: FIRM**
 
-CMake `option(MESHMONK_PROFILING ... OFF)` in `library/CMakeLists.txt`. Propagated to `_meshmonk_core` via root `CMakeLists.txt`. CI, `baseline.json`, and the existing benchmark harness are entirely unaffected.
+CMake `option(MESHMONK_PROFILING ... OFF)` in `library/CMakeLists.txt`. Propagated to `_meshmonk_core` via root `CMakeLists.txt`. CI and the existing benchmark harness are entirely unaffected.
 
 **Rationale:** Compile-time elimination guarantees zero overhead. The recompile cost is irrelevant — profiling always requires a dedicated build (different optimisation level, no inlining noise). An env-var approach would leave branch-check overhead on every instrumented callsite.
 
