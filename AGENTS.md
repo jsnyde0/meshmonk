@@ -68,4 +68,20 @@ uv run pytest tests/ -q --ignore=tests/test_golden.py && uv run pytest tests/tes
 
 ## Publishing pushes
 
-A push to `main` publishes: CI's `deploy-docs` job (`.github/workflows/ci.yml`) deploys the docs site to GitHub Pages. A `v*` tag push runs `release.yml`. Both need the human's explicit ask. Pushes to other branches only run CI.
+A push to `main` publishes: CI's `deploy-docs` job (`.github/workflows/ci.yml`) deploys the docs site to GitHub Pages. A `v*` tag push runs `release.yml`. Both need the human's explicit ask. Pushes to other branches run CI, plus the benchmark gate when they touch compiled code or benchmarks.
+
+## CI check before closing a bead
+
+CI on main was once red for seven months while beads closed on local gates alone. Main has no branch protection, so this check is the guardrail (human ruling 2026-12-29). The seat that stamps and closes a bead runs:
+
+```bash
+gh run list -w CI -b main -L 1      # latest CI run on main
+gh run list --commit <sha>          # for a bead that changed code: every run at its final commit
+```
+
+- **Latest CI run on main is `success`:** go on.
+- **Still running:** wait for it.
+- **Red:** do not close. If the bead caused it, fix it. If not, check that an open bead covers the failure (file one if none does), name that bead in the stamp's notes, then close.
+- **A bead that changed code** also needs every run at its final commit green. All jobs in the `CI` workflow count; there is no optional one.
+
+Failures between closes reach the human by GitHub's failed-workflow email, which is a setting on their account. If main goes red unnoticed again, revisit branch protection.

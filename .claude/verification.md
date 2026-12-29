@@ -8,7 +8,7 @@ Since 2026-11-28 (commits `997ceaa..524289c`) the PR CI matrix reaches pytest: t
 
 Observed 2026-11-28, run 46130454857 on `16d2685`: every job green (17 build-and-test cells incl. windows + macos-15, typecheck, C++ unit tests, integration, cibuildwheel, docs) except **pre-commit**, red only on clang-format of `library/src/CorrespondenceFilter.cpp` and `SymmetricCorrespondenceFilter.cpp` from `0a76ac6` (mm-rx9). Run `uvx pre-commit install` in every worktree so this is caught at commit time.
 
-Still open (see the audit for beads): nightly benchmark gate red (mm-f2v, baseline not from the runner profile), no required checks or alerting (mm-dky).
+Main has no required checks. The guardrail is the CI check the stamping seat runs before closing a bead: `AGENTS.md`, "CI check before closing a bead".
 
 ## Mechanisms
 
@@ -41,7 +41,7 @@ Still open (see the audit for beads): nightly benchmark gate red (mm-f2v, baseli
 - **CLI smoke** — `uv run meshmonk rigid data/Template.obj data/demoFace.obj --out <file>`; ~41s loaded; expect `Saved result to ...` and a non-empty file. CI runs it as integration-test against real demo meshes.
 - **Benchmarks** (`OMP_NUM_THREADS=1 uv run pytest benchmarks/ --benchmark-only --benchmark-min-rounds=2 -k 1K`) — 69s loaded.
   - Useful when: same-host before/after on an idle machine (ADR-002 D4).
-  - Less useful when: comparing against the committed baseline (meaningless off its capture machine); the nightly gate is red (mm-f2v) and uninformative.
+  - CI gate (`benchmarks-nightly.yml`, ADR-002 D6): builds the pushed branch and `origin/main` in one job and fails on >20% slower (pyramid 30%). Runs on branch pushes that touch compiled code or benchmarks. The nightly run on main compares main with itself, so it says nothing about main's speed.
 - **Profiling** (`profiling/run_profile.py`) — needs a `-DMESHMONK_PROFILING=ON` build; see Opt-in build legs.
 - **Installed-layout tests** (cibuildwheel dry-run, release sdist leg) — the only loops testing the package as a user installs it. No local equivalent documented; approximate with a fresh-venv non-editable install without the lockfile, running tests from outside the source tree.
 - **Docs build** (`uv run --extra docs mkdocs build --strict`) — ~10s; CI deploy aborts on any broken link. Useful for docs and ADR edits.
@@ -103,7 +103,7 @@ cd /tmp && LD_PRELOAD=$(gcc -print-file-name=libasan.so) ASAN_OPTIONS=detect_lea
 - **C++ algorithm changes (`library/src`)** — run both gate legs: the golden leg is the only check on real-mesh numeric output (~1 min idle). Add `tests/test_properties.py`. Add the mm-0bs gtest target once it lands, for per-class failures before the Python layer. Add the sanitizer leg when it exists.
 - **Binding or signature changes (`bindings/bindings.cpp`)** — run the stub check (regenerate `.pyi`, AST-compare, from outside the source tree) plus `tests/test_type_hints_h31.py` and `uv run pyright meshmonk/`; pytest alone misses a stale tracked stub that pyright users consume. Then the Python suite.
 - **CLI changes (`meshmonk/cli.py`) and dependency changes** — run `tests/test_cli.py` and the CLI smoke, then a fresh-venv non-editable install with no lockfile and the cibuildwheel test command from outside the source tree: the lockfile and the editable install both mask this class of failure (observed: undeclared `click`, demo data dir). A release or any epic touching `cli.py` should get a non-author journey walk.
-- **Perf work (mm-1f8, mm-bv3, mm-yln)** — same-host A/B with `benchmarks/` at `OMP_NUM_THREADS=1` on an idle machine, plus `profiling/run_profile.py` on an ON build; ADR-002 D1 (FIRM) requires a measured win. Then the gate command for numeric parity. Ignore the nightly benchmark gate until mm-f2v is fixed.
+- **Perf work (mm-1f8, mm-bv3, mm-yln)** — same-host A/B with `benchmarks/` at `OMP_NUM_THREADS=1` on an idle machine, plus `profiling/run_profile.py` on an ON build; ADR-002 D1 (FIRM) requires a measured win. Then the gate command for numeric parity. Then read the benchmark gate on the pushed branch.
 - **Packaging changes (`pyproject.toml`, CMake install rules, `.gitattributes`, cibuildwheel config)** — build and test as installed: non-editable install in a fresh venv, run tests from outside the checkout, check cibuildwheel and sdist legs in CI across the OS matrix (line-ending and path issues only show on Windows/macOS). Editable `uv sync` is not evidence.
 - **Docs and ADR edits** — `uv run --extra docs mkdocs build --strict`.
 - **Demo or public-API changes** — `tests/test_demo_scripts.py` (needs `--extra io`), then the gate command.
