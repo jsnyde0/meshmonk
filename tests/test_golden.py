@@ -1,7 +1,8 @@
 """
 Tier 3 and Tier 3.5 golden tests.
 
-Tier 3: human-approved visual goldens (captured 2026-04-18).
+Tier 3: human-approved visual goldens (captured 2026-04-18; rigid.npz
+re-baselined 2026-12-29 for the RigidTransformer composition fix, mm-85l).
   - test_rigid_golden
   - test_nonrigid_golden
   - test_pyramid_golden

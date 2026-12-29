@@ -158,9 +158,9 @@ void RigidTransformer::update() {
   rotationMatrix.block<3, 3>(0, 0) = rotMatTemp;
   scaledRotationMatrix.block<3, 3>(0, 0) = scaleFactor * rotMatTemp;
   // ### Matrix transformations on data is performed from right to left.
-  // ### Translation should be performed before rotating, so translationMatrix
-  // ### stands right in the multiplication with rotationMatrix.
-  _transformationMatrix = scaledRotationMatrix * translationMatrix;
+  // ### The translation c_t - sR*c_f above already accounts for the rotation
+  // ### and scale, so it is applied last: x' = sR*x + t.
+  _transformationMatrix = translationMatrix * scaledRotationMatrix;
 
   // # Apply the transformation
   // ## initialize a homogeneous vector in a [x y z 1] representation

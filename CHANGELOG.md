@@ -42,6 +42,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Rigid registration results change slightly.** Each rigid ICP step applied
+  its translation before the rotation and scale, although the translation was
+  computed to be applied after. A single step on an off-centre cloud that needs
+  both rotation and translation was therefore wrong; `compute_rigid_transform`
+  returned that wrong transform directly. ICP iteration mostly hid it: old and
+  new settle on the same pose. On the demo faces at the default 80 iterations
+  `rigid_register` output moves by about 0.4 mm RMSE; with far fewer iterations
+  (10 to 40) it moves by 3 to 4 mm. In each case the new result is closer to the
+  settled pose. `nonrigid_register` and `pyramid_register` output is unchanged
+  for the same input. The rigid golden and the rigid keys of the kd-tree rebuild
+  fixture were re-baselined (mm-85l).
 - Face arrays whose indices are negative or `>=` the vertex count now raise
   `MeshMonkError(DegenerateInput)` naming the bad array, instead of reaching
   unchecked C++ indexing. This also fixes a segfault when registering 0-row

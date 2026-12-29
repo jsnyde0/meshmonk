@@ -7,8 +7,7 @@ using registration::RigidTransformer;
 namespace {
 
 // Deterministic, non-degenerate point cloud with unit normals.
-// Positions are centred on the mean of rows [skip, n) so that centroid-based
-// expectations are exact (see the DISABLED_ test below for why this matters).
+// Positions are centred on the mean of rows [skip, n).
 FeatureMat make_cloud(int n, int skip = 0) {
   FeatureMat f(n, 6);
   for (int i = 0; i < n; ++i) {
@@ -53,13 +52,6 @@ FeatureMat fit(const FeatureMat &original, const FeatureMat &target,
 }
 
 } // namespace
-
-// NOTE on scenarios: RigidTransformer::update() currently composes its matrix
-// as (scale * R) * Translation, i.e. the translation is rotated/scaled as well.
-// That is exact when the floating centroid sits at the origin and the
-// translation is zero, or when R = I and scale = 1; the scenarios below stay
-// inside that envelope. The general case is DISABLED_ at the bottom (it
-// documents the expected behaviour; see the bead's ship-record).
 
 TEST(RigidTransformer, RecoversKnownRotationOnCentredCloud) {
   const FeatureMat original = make_cloud(40);
@@ -149,18 +141,34 @@ TEST(RigidTransformer, ZeroWeightCorrespondencesAreIgnored) {
   EXPECT_LT(T.topRightCorner(3, 1).cwiseAbs().maxCoeff(), 1e-2f);
 }
 
-// Expected-behaviour record for a suspected library defect (translation is
-// composed after rotation). Disabled so the suite stays green; run with
-// --gtest_also_run_disabled_tests to reproduce: rotation + translation on an
-// off-centre cloud is not recovered.
-TEST(RigidTransformer, DISABLED_RecoversRotationPlusTranslation) {
+// Off-centre cloud, rotation and translation together: the closed-form fit is
+// x' = sR x + t, so one step must recover it (mm-85l).
+TEST(RigidTransformer, RecoversRotationPlusTranslation) {
   FeatureMat original = make_cloud(40);
   original.leftCols(3).rowwise() += Eigen::RowVector3f(4.f, -1.f, 2.f);
   const Eigen::Matrix3f R = rotation();
   const Eigen::Vector3f t(1.f, -2.f, 0.5f);
   const FeatureMat target = transformed(original, 1.f, R, t);
   const VecDynFloat weights = VecDynFloat::Ones(original.rows());
-  const FeatureMat floating = fit(original, target, weights, false);
+  Eigen::Matrix4f T;
+  const FeatureMat floating = fit(original, target, weights, false, &T);
   EXPECT_LT((floating.leftCols(3) - target.leftCols(3)).cwiseAbs().maxCoeff(),
             1e-3f);
+  EXPECT_LT((T.topLeftCorner(3, 3) - R).cwiseAbs().maxCoeff(), 1e-4f);
+  EXPECT_LT((T.topRightCorner(3, 1) - t).cwiseAbs().maxCoeff(), 1e-3f);
+}
+
+TEST(RigidTransformer, RecoversScaleRotationPlusTranslation) {
+  FeatureMat original = make_cloud(40);
+  original.leftCols(3).rowwise() += Eigen::RowVector3f(4.f, -1.f, 2.f);
+  const Eigen::Matrix3f R = rotation();
+  const Eigen::Vector3f t(1.f, -2.f, 0.5f);
+  const FeatureMat target = transformed(original, 1.5f, R, t);
+  const VecDynFloat weights = VecDynFloat::Ones(original.rows());
+  Eigen::Matrix4f T;
+  const FeatureMat floating = fit(original, target, weights, true, &T);
+  EXPECT_LT((floating.leftCols(3) - target.leftCols(3)).cwiseAbs().maxCoeff(),
+            2e-3f);
+  EXPECT_LT((T.topLeftCorner(3, 3) - 1.5f * R).cwiseAbs().maxCoeff(), 1e-3f);
+  EXPECT_LT((T.topRightCorner(3, 1) - t).cwiseAbs().maxCoeff(), 2e-3f);
 }

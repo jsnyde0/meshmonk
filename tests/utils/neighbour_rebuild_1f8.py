@@ -6,6 +6,9 @@ aligned-vertex arrays.  The fixture ``tests/fixtures/neighbour_rebuild_1f8.npz``
 was captured from the PRE-change library (commit 547e65f) with::
 
     uv run python tests/utils/neighbour_rebuild_1f8.py tests/fixtures/neighbour_rebuild_1f8.npz
+
+The rigid keys were re-captured 2026-12-29 after the RigidTransformer composition
+fix (mm-85l); the nonrigid and pyramid keys are still the original capture.
 """
 
 from __future__ import annotations
